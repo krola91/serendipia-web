@@ -1,10 +1,43 @@
+---
+const cards = [
+  {
+    title: "Enfoque en el retorno",
+    description: "Estrategias orientadas a maximizar el ROI, con analítica rigurosa y un enfoque cercano y estratégico.",
+    tone: "blue",
+    icons: ["M5 20V10M11 20V4M17 20v-7M22 20V7"],
+    tags: ["ROI", "Analítica"],
+  },
+  {
+    title: "Dirección estratégica continua",
+    description: "Consultoría para optimizar la conversión, la visibilidad orgánica y el rendimiento técnico.",
+    tone: "white",
+    icons: ["M4 5h16v12H9l-5 4V5Z", "M8 9h8M8 13h5"],
+    tags: ["Conversión", "SEO", "Rendimiento"],
+  },
+  {
+    title: "Respaldo y compromiso",
+    description: "Respaldo institucional y acuerdos de servicio para cumplir cada objetivo acordado.",
+    tone: "pink",
+    icons: ["M12 3 5 6v5c0 4.4 2.7 7.5 7 9 4.3-1.5 7-4.6 7-9V6l-7-3Z", "m9 12 2 2 4-4"],
+    tags: ["Respaldo", "Acuerdos de servicio"],
+  },
+  {
+    title: "Inteligencia artificial y datos",
+    description: "IA y tecnologías avanzadas, respaldadas por especialistas en datos, para automatizar, escalar y optimizar tus procesos digitales.",
+    tone: "mint",
+    icons: ["M8 8h8v8H8z", "M9 3v5M15 3v5M9 16v5M15 16v5M3 9h5M3 15h5M16 9h5M16 15h5"],
+    tags: ["IA", "Automatizar", "Escalar"],
+  },
+];
+---
+
 <section
-  class="home-section-space relative overflow-hidden bg-[#f3f3f2]"
+  class="eu-quality home-section-space relative overflow-hidden bg-[#f3f3f2]"
   aria-labelledby="eu-quality-title"
   data-eu-quality-section
 >
   <img
-    class="pointer-events-none absolute top-0 right-0 z-0 h-[360px] w-[520px] max-w-[70vw] object-contain object-right-top opacity-20 max-md:h-[220px] max-md:w-[75vw] max-md:opacity-15"
+    class="eu-quality__map"
     src="/sources/MAPA-HOME.webp"
     alt=""
     aria-hidden="true"
@@ -14,7 +47,7 @@
     decoding="async"
   />
 
-  <div class="relative z-10 mx-auto max-w-[1400px]">
+  <div class="eu-quality__inner">
     <h2
       id="eu-quality-title"
       class="home-section-title mb-8 max-w-4xl text-left font-sans font-semibold tracking-[-0.04em] text-[#111827] md:mb-10"
@@ -22,103 +55,69 @@
       Estándar <span class="home-highlight">Europeo</span> y{" "}<br />Metodología Avanzada en{" "}<span class="home-highlight">Ecuador</span>
     </h2>
 
-    <div
-      class="eu-quality-grid grid grid-cols-1 gap-4 lg:grid-cols-3 lg:grid-rows-2 lg:gap-5"
-      data-eu-quality-grid
-    >
-      <article
-        class="group relative min-h-[440px] overflow-hidden rounded-[26px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] lg:row-span-2 lg:min-h-[520px]"
-        data-eu-quality-piece
-      >
-        <img
-          class="absolute inset-0 size-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-          src="/sources/eu-quality-team.png"
-          alt="Equipo de estrategia digital colaborando en una oficina"
-          width="864"
-          height="1536"
-          loading="lazy"
-          decoding="async"
-        />
-        <div
-          class="absolute inset-0 bg-gradient-to-b from-transparent via-black/10 to-black/85"
-          aria-hidden="true"
-        ></div>
-
-        <div class="relative flex h-full min-h-[440px] flex-col justify-between p-6 lg:min-h-[520px] lg:p-7">
-          <span
-            class="inline-flex size-10 items-center justify-center rounded-full bg-white/90 text-xs font-semibold text-[#111827] backdrop-blur-md"
-          >
-            01
-          </span>
-          <div class="max-w-md text-white">
-            <h3 class="mb-2 text-xl font-semibold leading-tight">Equipo local especializado</h3>
-            <p class="text-[clamp(1rem,1.3vw,1.2rem)] leading-[1.45] font-normal tracking-[-0.025em]">
-              Equipo en Ecuador certificado en metodologías ágiles y estándares europeos de vanguardia.
-            </p>
+    <div class="eu-quality__canvas">
+      <div class="eu-quality-grid" data-eu-quality-grid>
+        <article class="quality-card quality-card--team" data-eu-quality-piece>
+          <div class="quality-team__photo">
+            <img
+              src="/sources/eu-quality-team.png"
+              alt="Equipo de estrategia digital colaborando en una oficina"
+              width="864"
+              height="1536"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="quality-team__place">Ecuador</span>
           </div>
-        </div>
-      </article>
+          <div class="quality-card__content">
+            <h3>Equipo local especializado</h3>
+            <p>Equipo en Ecuador certificado en metodologías ágiles y estándares europeos de vanguardia.</p>
+          </div>
+          <div class="quality-tags">
+            <span>Metodologías ágiles</span>
+            <span>Estándares europeos</span>
+          </div>
+        </article>
 
-      <article
-        class="flex min-h-[220px] flex-col justify-between rounded-[26px] bg-[#C5D9F1] p-6 text-[#111827] shadow-[0_4px_20px_rgba(0,0,0,0.04)] lg:p-7"
-        data-eu-quality-piece
-      >
-        <div class="flex items-center justify-between" aria-hidden="true">
-          <span class="text-xs font-semibold tracking-[0.12em]">02</span>
-          <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path d="M4 18V9m5 9V5m5 13v-6m5 6V3"></path>
-            <path d="m4 6 5-3 5 6 5-7"></path>
-          </svg>
-        </div>
-        <div><h3 class="mb-2 text-lg font-semibold leading-tight">Enfoque en el retorno</h3>
-          <p class="text-[clamp(1rem,1.15vw,1.1rem)] leading-[1.45] font-normal tracking-[-0.025em]">Estrategias orientadas a maximizar el ROI, con analítica rigurosa y un enfoque cercano y estratégico.</p></div>
-      </article>
+        {cards.map((card) => (
+          <article class:list={["quality-card", `quality-card--${card.tone}`]} data-eu-quality-piece>
+            <div class="quality-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                {card.icons.map((path) => <path d={path}></path>)}
+              </svg>
+            </div>
+            <div class="quality-card__content">
+              <h3>{card.title}</h3>
+              <p>{card.description}</p>
+            </div>
+            <div class="quality-tags">
+              {card.tags.map((tag) => <span>{tag}</span>)}
+            </div>
+          </article>
+        ))}
+      </div>
 
-      <article
-        class="flex min-h-[220px] flex-col justify-between rounded-[26px] bg-white p-6 text-[#111827] shadow-[0_4px_20px_rgba(0,0,0,0.04)] lg:p-7"
-        data-eu-quality-piece
-      >
-        <div class="flex items-center justify-between" aria-hidden="true">
-          <span class="text-xs font-semibold tracking-[0.12em]">03</span>
-          <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path d="M5 4h14v12H8l-3 3V4Z"></path>
-            <path d="M9 8h6M9 12h4"></path>
-          </svg>
-        </div>
-        <div><h3 class="mb-2 text-lg font-semibold leading-tight">Dirección estratégica continua</h3>
-          <p class="text-[clamp(1rem,1.15vw,1.1rem)] leading-[1.45] font-normal tracking-[-0.025em]">Consultoría para optimizar la conversión, la visibilidad orgánica y el rendimiento técnico.</p></div>
-      </article>
+      <div class="quality-link quality-link--branch" aria-hidden="true">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M0 50H50 M50 50V25H100 M50 50V75H100" vector-effect="non-scaling-stroke"></path>
+        </svg>
+        <i class="quality-link__dot quality-link__dot--start"></i>
+        <i class="quality-link__dot quality-link__dot--end-top"></i>
+        <i class="quality-link__dot quality-link__dot--end-bottom"></i>
+        <span class="quality-link__label quality-link__label--center">Se traduce en</span>
+      </div>
 
-      <article
-        class="flex min-h-[220px] flex-col justify-between rounded-[26px] bg-gradient-to-br from-[#E0F2FE] via-[#FBCFE8] to-[#b87cbd] p-6 text-[#111827] shadow-[0_4px_20px_rgba(0,0,0,0.04)] lg:p-7"
-        data-eu-quality-piece
-      >
-        <div class="flex items-center justify-between" aria-hidden="true">
-          <span class="text-xs font-semibold tracking-[0.12em]">04</span>
-          <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path d="M12 3 4 6v5c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6l-8-3Z"></path>
-            <path d="m8.5 12 2.2 2.2 4.8-5"></path>
-          </svg>
-        </div>
-        <div><h3 class="mb-2 text-lg font-semibold leading-tight">Respaldo y compromiso</h3>
-          <p class="text-[clamp(1rem,1.15vw,1.1rem)] leading-[1.45] font-normal tracking-[-0.025em]">Respaldo institucional y acuerdos de servicio para cumplir cada objetivo acordado.</p></div>
-      </article>
-
-      <article
-        class="flex min-h-[220px] flex-col justify-between rounded-[26px] bg-[#E0F2F1] p-6 text-[#111827] shadow-[0_4px_20px_rgba(0,0,0,0.04)] lg:p-7"
-        data-eu-quality-piece
-      >
-        <div class="flex items-center justify-between" aria-hidden="true">
-          <span class="text-xs font-semibold tracking-[0.12em]">05</span>
-          <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"></path>
-            <circle cx="12" cy="12" r="5"></circle>
-            <path d="m10 12 1.3 1.3L14.5 10"></path>
-          </svg>
-        </div>
-        <div><h3 class="mb-2 text-lg font-semibold leading-tight">Inteligencia artificial y datos</h3>
-          <p class="text-[clamp(1rem,1.15vw,1.1rem)] leading-[1.45] font-normal tracking-[-0.025em]">IA y tecnologías avanzadas, respaldadas por especialistas en datos, para automatizar, escalar y optimizar tus procesos digitales.</p></div>
-      </article>
+      <div class="quality-link quality-link--between" aria-hidden="true">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M0 25H100 M0 75H100" vector-effect="non-scaling-stroke"></path>
+        </svg>
+        <i class="quality-link__dot quality-link__dot--start-top"></i>
+        <i class="quality-link__dot quality-link__dot--end-top"></i>
+        <i class="quality-link__dot quality-link__dot--start-bottom"></i>
+        <i class="quality-link__dot quality-link__dot--end-bottom"></i>
+        <span class="quality-link__label quality-link__label--top">Estrategia</span>
+        <span class="quality-link__label quality-link__label--bottom">Innovación</span>
+      </div>
     </div>
   </div>
 </section>
@@ -130,30 +129,20 @@
       section.dataset.entranceReady = "true";
 
       const grid = section.querySelector<HTMLElement>("[data-eu-quality-grid]");
-      const pieces = Array.from(
-        section.querySelectorAll<HTMLElement>("[data-eu-quality-piece]"),
-      );
+      const pieces = Array.from(section.querySelectorAll<HTMLElement>("[data-eu-quality-piece]"));
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       if (!grid || reduceMotion || window.matchMedia("(max-width: 767px)").matches || !("IntersectionObserver" in window)) return;
 
       pieces.forEach((piece) => piece.classList.add("eu-quality-piece-pending"));
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-
-            pieces.forEach((piece) => {
-              piece.classList.remove("eu-quality-piece-pending");
-              piece.classList.add("eu-quality-piece-in");
-            });
-            observer.disconnect();
-          });
-        },
-        { threshold: 0.18, rootMargin: "0px 0px -8% 0px" },
-      );
-
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        pieces.forEach((piece) => {
+          piece.classList.remove("eu-quality-piece-pending");
+          piece.classList.add("eu-quality-piece-in");
+        });
+        observer.disconnect();
+      }, { threshold: 0.18, rootMargin: "0px 0px -8% 0px" });
       observer.observe(grid);
     });
   };
@@ -161,3 +150,96 @@
   initializeEuQualityEntrance();
   document.addEventListener("astro:page-load", initializeEuQualityEntrance);
 </script>
+
+<style>
+  .eu-quality__map {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: min(52%, 700px);
+    height: 360px;
+    object-fit: contain;
+    object-position: right top;
+    opacity: 0.2;
+    pointer-events: none;
+  }
+
+  .eu-quality__inner { position: relative; z-index: 1; max-width: 1400px; margin-inline: auto; }
+  .eu-quality__canvas { position: relative; }
+  .eu-quality-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+
+  .quality-card {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 300px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+    padding: clamp(22px, 2.3vw, 30px);
+    border: 1px solid rgb(255 255 255 / 85%);
+    border-radius: 26px;
+    color: #111827;
+    box-shadow: 0 12px 28px rgb(17 24 39 / 9%), 0 3px 7px rgb(17 24 39 / 5%);
+  }
+  .quality-card--team { gap: 24px; border-color: rgb(255 255 255 / 70%); background: #101829; color: #fff; }
+  .quality-card--blue { background: #c5d9f1; }
+  .quality-card--white { background: #fff; }
+  .quality-card--pink { background: linear-gradient(135deg, #e6eefb 0%, #f5d4e9 55%, #c58fc0 100%); }
+  .quality-card--mint { background: #e0f2f1; }
+
+  .quality-team__photo { position: relative; width: 100%; height: clamp(240px, 27vw, 360px); flex: none; overflow: hidden; border-radius: 18px; background: #222c3d; }
+  .quality-team__photo::after { position: absolute; inset: 0; content: ""; pointer-events: none; background: linear-gradient(to bottom, transparent 42%, rgb(0 0 0 / 65%) 100%); }
+  .quality-team__photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 36%; }
+  .quality-team__place { position: absolute; z-index: 1; top: 14px; left: 14px; padding: 7px 14px; border-radius: 999px; background: #f5b93f; color: #111827; box-shadow: 0 4px 12px rgb(0 0 0 / 12%); font-size: 0.8rem; font-weight: 700; }
+
+  .quality-card__icon { display: grid; width: 52px; height: 52px; flex: none; place-items: center; border-radius: 15px; background: #fff; box-shadow: 0 6px 14px rgb(17 24 39 / 10%); }
+  .quality-card--white .quality-card__icon { background: #f0f1f5; box-shadow: none; }
+  .quality-card__icon svg { width: 25px; height: 25px; }
+  .quality-card__content { width: 100%; min-width: 0; }
+  .quality-card__content h3 { margin: 0 0 12px; font-size: clamp(1.2rem, 1.55vw, 1.45rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.035em; }
+  .quality-card__content p { margin: 0; color: #344054; font-size: clamp(0.95rem, 1.1vw, 1.05rem); font-weight: 400; line-height: 1.55; }
+  .quality-card--team .quality-card__content p { color: #d9deea; }
+
+  .quality-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+  .quality-tags span { display: inline-flex; min-height: 30px; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: #fff; color: #111827; box-shadow: 0 3px 8px rgb(17 24 39 / 9%); font-size: clamp(0.7rem, 0.85vw, 0.8rem); font-weight: 600; line-height: 1.25; }
+  .quality-tags span::before { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #f5b93f; content: ""; }
+  .quality-card--team .quality-tags span { border: 1px solid rgb(255 255 255 / 20%); background: rgb(255 255 255 / 10%); color: #fff; box-shadow: none; }
+  .quality-card--white .quality-tags span { background: #f0f1f5; box-shadow: none; }
+
+  .quality-link { display: none; }
+
+  @media (min-width: 768px) {
+    .eu-quality-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .quality-card--team { grid-column: 1 / -1; }
+    .quality-team__photo { height: 300px; }
+  }
+
+  @media (min-width: 1024px) {
+    .eu-quality__canvas { --quality-gap: clamp(72px, 7vw, 120px); --quality-column: calc((100% - 2 * var(--quality-gap)) / 3); --quality-row-gap: clamp(24px, 3vw, 40px); --quality-half-row-gap: clamp(12px, 1.5vw, 20px); --quality-quarter-row-gap: clamp(6px, 0.75vw, 10px); }
+    .eu-quality-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(300px, 1fr)); column-gap: var(--quality-gap); row-gap: var(--quality-row-gap); }
+    .quality-card--team { grid-column: auto; grid-row: span 2; }
+    .quality-team__photo { height: clamp(270px, 25vw, 360px); }
+    .quality-link { position: absolute; z-index: 3; top: 0; bottom: 0; display: block; width: var(--quality-gap); pointer-events: none; }
+    .quality-link--branch { left: var(--quality-column); }
+    .quality-link--between { right: var(--quality-column); }
+    .quality-link svg { position: absolute; top: calc(0px - var(--quality-half-row-gap)); left: 0; width: 100%; height: calc(100% + var(--quality-row-gap)); overflow: visible; fill: none; stroke: #85a9e4; stroke-width: 2; }
+    .quality-link__dot { position: absolute; z-index: 1; width: 14px; height: 14px; border: 2.5px solid #5f8fdd; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); }
+    .quality-link__dot--start { top: 50%; left: 0; }
+    .quality-link__dot--start-top { top: calc(25% - var(--quality-quarter-row-gap)); left: 0; }
+    .quality-link__dot--start-bottom { top: calc(75% + var(--quality-quarter-row-gap)); left: 0; }
+    .quality-link__dot--end-top { top: calc(25% - var(--quality-quarter-row-gap)); left: 100%; }
+    .quality-link__dot--end-bottom { top: calc(75% + var(--quality-quarter-row-gap)); left: 100%; }
+    .quality-link__label { position: absolute; left: 50%; padding: 8px 13px; border: 1px solid #e5e8ef; border-radius: 999px; background: #fff; color: #4b5b7c; box-shadow: 0 6px 16px rgb(17 24 39 / 14%); font-size: clamp(0.67rem, 0.85vw, 0.78rem); font-weight: 600; line-height: 1.2; white-space: nowrap; transform: translate(-50%, -50%); }
+    .quality-link__label--center { top: 50%; }
+    .quality-link__label--top { top: calc(25% - var(--quality-quarter-row-gap)); }
+    .quality-link__label--bottom { top: calc(75% + var(--quality-quarter-row-gap)); }
+  }
+
+  @media (max-width: 767px) {
+    .eu-quality__map { width: 75vw; height: 220px; opacity: 0.15; }
+    .quality-card { min-height: 400px; }
+    .quality-card--team { min-height: 520px; }
+    .quality-team__photo { height: 240px; }
+  }
+</style>

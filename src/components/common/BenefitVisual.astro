@@ -1,0 +1,89 @@
+---
+interface Props {
+  type: string;
+  label: string;
+  metrics: string[];
+}
+const { type, label, metrics } = Astro.props;
+---
+
+<div class="benefit-visual" aria-hidden="true">
+  <div class="benefit-visual__top"><span>{label}</span><span>Panorama</span></div>
+  <div class="benefit-visual__content">
+    <svg viewBox="0 0 240 112" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+      <path d="M14 94h212M14 62h212M14 30h212" stroke="#a99acb" opacity=".15" />
+      {type === "chart" && <g>
+        <path d="M16 92c28-6 37-11 58-9s28-20 49-21 27-16 51-22l48-24v78H16Z" fill="#f5b93f" stroke="none" opacity=".12" />
+        <path d="M16 92c28-6 37-11 58-9s28-20 49-21 27-16 51-22l48-24" stroke="#f5b93f" stroke-width="3.5" />
+        <path d="M16 99 74 91l49-10 51-12 48-15" stroke="#bba4e1" stroke-dasharray="3 6" opacity=".75" />
+        <circle cx="74" cy="83" r="4" fill="#f5b93f" stroke="none" /><circle cx="123" cy="62" r="4" fill="#f5b93f" stroke="none" /><circle cx="222" cy="16" r="5" fill="white" stroke="#f5b93f" />
+      </g>}
+      {type === "bars" && <g>
+        <rect x="30" y="70" width="24" height="24" rx="5" fill="#f5b93f" stroke="none" opacity=".5" /><rect x="69" y="58" width="24" height="36" rx="5" fill="#f5b93f" stroke="none" opacity=".6" /><rect x="108" y="64" width="24" height="30" rx="5" fill="#f5b93f" stroke="none" opacity=".7" /><rect x="147" y="38" width="24" height="56" rx="5" fill="#f5b93f" stroke="none" opacity=".85" /><rect x="186" y="18" width="24" height="76" rx="5" fill="#f5b93f" stroke="none" />
+        <path d="m42 59 39-12 39 5 39-24 39-16" stroke="#d6b9ef" stroke-dasharray="3 6" />
+      </g>}
+      {type === "target" && <g>
+        <circle cx="115" cy="56" r="43" stroke="#e9b5e7" opacity=".38" /><circle cx="115" cy="56" r="29" stroke="#e9b5e7" opacity=".65" /><circle cx="115" cy="56" r="14" stroke="#f5b93f" /><circle cx="115" cy="56" r="4" fill="#f5b93f" stroke="none" /><path d="m115 56 49-34m-3-8 4 8 9 1-9 5" stroke="#f5b93f" stroke-width="3" />
+      </g>}
+      {type === "people" && <g>
+        <circle cx="120" cy="40" r="15" stroke="#f5b93f" /><path d="M94 84c2-18 50-18 52 0" stroke="#f5b93f" stroke-width="3" /><circle cx="65" cy="53" r="10" stroke="#d6b9ef" opacity=".85" /><path d="M47 84c1-13 34-13 36 0" stroke="#d6b9ef" opacity=".85" /><circle cx="175" cy="53" r="10" stroke="#79d5d3" /><path d="M157 84c1-13 34-13 36 0" stroke="#79d5d3" /><path d="M83 47h14m46 0h14" stroke-dasharray="3 5" opacity=".5" />
+      </g>}
+      {type === "web" && <g>
+        <rect x="28" y="18" width="145" height="75" rx="9" stroke="#d6b9ef" /><path d="M28 35h145M40 27h1m8 0h1m8 0h1" stroke="#d6b9ef" opacity=".7" /><rect x="41" y="46" width="54" height="34" rx="5" fill="#f5b93f" stroke="none" opacity=".2" /><path d="M106 49h47m-47 9h36m-36 10h41m-41 10h25" stroke="#f5b93f" /><rect x="170" y="38" width="35" height="58" rx="7" fill="#271752" stroke="#79d5d3" /><path d="M181 48h13m-13 9h13m-13 9h13m-7 21h1" stroke="#79d5d3" />
+      </g>}
+      {type === "search" && <g>
+        <rect x="30" y="17" width="180" height="78" rx="9" stroke="#d6b9ef" /><rect x="43" y="28" width="150" height="17" rx="8" stroke="#f5b93f" /><circle cx="55" cy="36" r="4" stroke="#f5b93f" /><path d="m58 39 4 4m11-7h72M45 57h74m-74 10h114M45 78h68m-68 10h90" stroke="#d6b9ef" opacity=".75" /><path d="m176 75 7 7 14-18" stroke="#79d5d3" stroke-width="3" />
+      </g>}
+      {type === "report" && <g>
+        <path d="M54 14h92l22 22v61H54Z" stroke="#d6b9ef" /><path d="M146 14v22h22M69 30h48M69 40h33" stroke="#d6b9ef" opacity=".6" /><path d="M70 83V71h13v12m9 0V62h13v21m9 0V50h13v33m9 0V67h13v16" stroke="#f5b93f" stroke-width="3" /><path d="M67 85h88" stroke="#d6b9ef" opacity=".45" /><path d="m176 73 9 9 19-23" stroke="#79d5d3" stroke-width="3.5" />
+      </g>}
+      {type === "compare" && <g>
+        <path d="M29 94h183" stroke="#d6b9ef" opacity=".55" /><rect x="46" y="49" width="25" height="45" rx="4" fill="#b87cbd" stroke="none" /><rect x="80" y="67" width="25" height="27" rx="4" fill="#b87cbd" stroke="none" opacity=".5" /><rect x="137" y="25" width="25" height="69" rx="4" fill="#f5b93f" stroke="none" /><rect x="171" y="42" width="25" height="52" rx="4" fill="#f5b93f" stroke="none" opacity=".5" /><path d="M65 27h39m32-14h48" stroke="#d6b9ef" stroke-dasharray="3 5" />
+      </g>}
+      {type === "shield" && <g>
+        <path d="m120 13 49 18v23c0 23-18 37-49 46-31-9-49-23-49-46V31Z" fill="#b87cbd" stroke="#d6b9ef" opacity=".22" /><path d="m120 13 49 18v23c0 23-18 37-49 46-31-9-49-23-49-46V31Z" stroke="#d6b9ef" /><path d="m98 55 15 15 29-31" stroke="#f5b93f" stroke-width="4" />
+      </g>}
+      {type === "content" && <g>
+        <rect x="30" y="17" width="180" height="80" rx="9" stroke="#d6b9ef" /><path d="M30 34h180M43 26h1m8 0h1m8 0h1" stroke="#d6b9ef" opacity=".7" /><rect x="43" y="45" width="67" height="40" rx="6" fill="#b87cbd" stroke="none" opacity=".35" /><path d="m70 54 17 11-17 11Z" fill="#f5b93f" stroke="none" /><path d="M125 49h68m-68 11h51m-51 11h65m-65 11h39" stroke="#d6b9ef" />
+      </g>}
+      {type === "automation" && <g>
+        <circle cx="120" cy="56" r="20" stroke="#f5b93f" /><circle cx="120" cy="56" r="6" stroke="#f5b93f" /><path d="M120 25v9m0 44v9M89 56h9m44 0h9m-53-22 6 6m32 32 6 6m0-44-6 6m-32 32-6 6" stroke="#f5b93f" stroke-width="4" /><path d="M42 56h36m84 0h36" stroke="#d6b9ef" /><circle cx="39" cy="56" r="8" stroke="#d6b9ef" /><circle cx="201" cy="56" r="8" stroke="#79d5d3" />
+      </g>}
+      {type === "cycle" && <g>
+        <path d="M84 32a42 42 0 0 1 72 2l9 14M156 80a42 42 0 0 1-72-2l-9-14" stroke="#f5b93f" stroke-width="3.5" /><path d="m154 46 11 2 2-11M86 66l-11-2-2 11" stroke="#f5b93f" stroke-width="3.5" /><circle cx="120" cy="55" r="12" stroke="#d6b9ef" /><path d="M98 79c3-14 41-14 44 0" stroke="#d6b9ef" />
+      </g>}
+      {type === "location" && <g>
+        <path d="m34 32 48-14 54 14 57-14 14 5v66l-14-5-57 14-54-14-48 14Z" stroke="#d6b9ef" /><path d="M82 18v66m54-52v66m57-80v66" stroke="#d6b9ef" opacity=".5" /><path d="M137 52c0 16-17 29-17 29s-17-13-17-29a17 17 0 1 1 34 0Z" fill="#2c1b59" stroke="#f5b93f" /><circle cx="120" cy="52" r="5" stroke="#f5b93f" />
+      </g>}
+      {type === "commerce" && <g>
+        <path d="M46 31h16l12 44h91l13-32H67M86 86a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm67 0a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z" stroke="#f5b93f" stroke-width="3" /><rect x="147" y="17" width="48" height="29" rx="6" fill="#2c1b59" stroke="#79d5d3" /><path d="M147 27h48m-36 10h12" stroke="#79d5d3" />
+      </g>}
+      {type === "heart" && <g>
+        <path d="M119 86 78 48c-14-14 6-34 20-20l21 20 20-20c14-14 34 6 20 20Z" fill="#b87cbd" stroke="none" opacity=".2" /><path d="M119 86 78 48c-14-14 6-34 20-20l21 20 20-20c14-14 34 6 20 20Z" stroke="#e9b5e7" stroke-width="3" /><path d="M44 30h19m-10-9v19m120 35h21m-10-10v20" stroke="#f5b93f" opacity=".8" />
+      </g>}
+      {type === "clock" && <g>
+        <circle cx="120" cy="56" r="41" stroke="#d6b9ef" /><path d="M120 31v27l19 12M120 19v4m0 66v4M83 56h4m66 0h4" stroke="#f5b93f" stroke-width="3" /><path d="m173 78 7 7 13-16" stroke="#79d5d3" stroke-width="3" />
+      </g>}
+      {type === "idea" && <g>
+        <path d="M91 49a29 29 0 1 1 58 0c0 13-7 18-12 24-3 3-4 7-4 9h-26c0-2-1-6-4-9-5-6-12-11-12-24Z" stroke="#f5b93f" /><path d="M108 89h24m-19 8h14M120 10V3M81 19l-5-5m83 5 5-5M72 50h-8m104 0h-8" stroke="#d6b9ef" /><path d="m112 51 8 8 12-15" stroke="#79d5d3" />
+      </g>}
+    </svg>
+    <div class="benefit-visual__metrics">
+      {metrics.map((metric, index) => <div><span>{metric}</span><i class:list={[`benefit-visual__bar--${index + 1}`]}></i></div>)}
+    </div>
+  </div>
+</div>
+
+<style>
+  .benefit-visual { width: 100%; margin-top: auto; padding: clamp(0.8rem, 1.4vw, 1.1rem); overflow: hidden; border: 1px solid rgb(214 190 242 / 18%); border-radius: 18px; background: rgb(255 255 255 / 5%); }
+  .benefit-visual__top { display: flex; justify-content: space-between; gap: 0.5rem; color: #d8cdeb; font-size: clamp(0.62rem, 0.75vw, 0.75rem); font-weight: 600; line-height: 1.3; }
+  .benefit-visual__top span:last-child { color: #a99acb; font-weight: 400; }
+  .benefit-visual__content { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.9fr); align-items: center; gap: clamp(0.5rem, 1vw, 1rem); margin-top: 0.65rem; }
+  .benefit-visual__content svg { display: block; width: 100%; height: auto; color: #f5b93f; }
+  .benefit-visual__metrics { display: grid; gap: 0.7rem; min-width: 0; }
+  .benefit-visual__metrics div { display: grid; gap: 0.3rem; min-width: 0; color: #d8cdeb; font-size: clamp(0.57rem, 0.7vw, 0.7rem); line-height: 1.25; }
+  .benefit-visual__metrics i { display: block; height: 6px; border-radius: 999px; background: linear-gradient(to right, #f5b93f 62%, rgb(205 188 233 / 17%) 62%); }
+  .benefit-visual__metrics .benefit-visual__bar--2 { background: linear-gradient(to right, #dda6df 78%, rgb(205 188 233 / 17%) 78%); }
+  .benefit-visual__metrics .benefit-visual__bar--3 { background: linear-gradient(to right, #70ced2 88%, rgb(205 188 233 / 17%) 88%); }
+  @media (max-width: 420px) { .benefit-visual__content { gap: 0.45rem; } .benefit-visual__metrics { gap: 0.45rem; } }
+</style>

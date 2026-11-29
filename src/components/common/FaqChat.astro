@@ -1,0 +1,214 @@
+---
+interface FaqItem {
+  question: string;
+  answer: string;
+  highlights: string[];
+  tags: string[];
+}
+
+interface Props {
+  title: string;
+  titleId: string;
+  faqs: FaqItem[];
+}
+
+const { title, titleId, faqs } = Astro.props;
+
+// Keep the original answers as plain text while marking only the chosen phrases.
+const highlightAnswer = (answer: string, highlights: string[]) => {
+  let parts = [{ text: answer, highlighted: false }];
+
+  for (const phrase of highlights) {
+    if (!phrase) continue;
+    parts = parts.flatMap((part) => {
+      const position = part.highlighted ? -1 : part.text.indexOf(phrase);
+      if (position === -1) return [part];
+      return [
+        { text: part.text.slice(0, position), highlighted: false },
+        { text: phrase, highlighted: true },
+        { text: part.text.slice(position + phrase.length), highlighted: false },
+      ];
+    });
+  }
+
+  return parts;
+};
+
+const cleanQuestion = (question: string) => question.replace(/^\d+\s+/, "");
+const chatId = `${titleId}-chat`;
+---
+
+<section class="faq-section home-section-space" aria-labelledby={titleId} data-faq-chat>
+  <div class="faq-layout">
+    <div class="faq-intro">
+      <h2 id={titleId} class="faq-intro__title">{title}</h2>
+      <p>Elige una de las preguntas frecuentes y descubre su respuesta.</p>
+    </div>
+
+    <div class="faq-chat" aria-label="Preguntas frecuentes">
+      <div class="faq-chat__header">
+        <span class="faq-chat__avatar" aria-hidden="true">✦</span>
+        <div class="faq-chat__identity"><p>Serendipia</p><span>Resolvemos tus dudas</span></div>
+        <span class="faq-chat__badge">FAQ</span>
+      </div>
+
+      <div class="faq-chat__body">
+        <div id={chatId} class="faq-chat__conversation" aria-live="polite" aria-atomic="true">
+          {faqs.map((faq, index) => (
+            <div class="faq-chat__exchange" data-faq-exchange hidden={index !== 0}>
+              <p class="faq-chat__question" tabindex="-1" data-faq-question>{cleanQuestion(faq.question)}</p>
+              <div class="faq-chat__response">
+                <span class="faq-chat__avatar faq-chat__avatar--small" aria-hidden="true">✦</span>
+                <div class="faq-chat__answer">
+                  <p>{highlightAnswer(faq.answer, faq.highlights).map((part) => part.highlighted ? <strong>{part.text}</strong> : part.text)}</p>
+                  {faq.tags.length > 0 && <div class="faq-chat__topics"><span>Basado en</span>{faq.tags.map((tag) => <span class="faq-chat__topic">{tag}</span>)}</div>}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="faq-chat__controls" data-faq-controls hidden>
+          <p class="faq-chat__more"><span aria-hidden="true">✦</span> Sigue preguntando</p>
+          <div class="faq-chat__suggestions">
+            {faqs.map((faq, index) => (
+              <button type="button" class="faq-chat__suggestion" data-faq-suggestion={index} aria-controls={chatId} hidden={index === 0}>
+                <span aria-hidden="true">✦</span>{cleanQuestion(faq.question)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <noscript>
+          <div class="faq-chat__fallback">
+            <p class="faq-chat__more"><span aria-hidden="true">✦</span> Sigue preguntando</p>
+            {faqs.slice(1).map((faq) => <details><summary>{cleanQuestion(faq.question)}</summary><p>{highlightAnswer(faq.answer, faq.highlights).map((part) => part.highlighted ? <strong>{part.text}</strong> : part.text)}</p></details>)}
+          </div>
+        </noscript>
+      </div>
+    </div>
+
+    <aside class="faq-cta" aria-label="Sesión estratégica">
+      <div class="faq-cta__badges"><span>30 minutos</span><span>Gratuita</span></div>
+      <h3>¿Todavía lo estás pensando?</h3>
+      <p class="faq-cta__subtitle">Da el primer paso sin compromiso</p>
+      <p class="faq-cta__description">
+        Agenda una sesión estratégica gratuita de 30 minutos con nuestros especialistas.
+        Analizaremos tu presencia digital actual, resolveremos todas tus dudas y te mostraremos
+        la hoja de ruta exacta para escalar tus resultados estratégicamente.
+      </p>
+      <a href="#contacto" class="faq-cta__button">
+        Agenda tu cita ahora
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
+      </a>
+    </aside>
+  </div>
+</section>
+
+<script>
+  const initializeFaqChats = () => {
+    document.querySelectorAll<HTMLElement>("[data-faq-chat]").forEach((chat) => {
+      if (chat.dataset.faqReady === "true") return;
+      const controls = chat.querySelector<HTMLElement>("[data-faq-controls]");
+      const exchanges = Array.from(chat.querySelectorAll<HTMLElement>("[data-faq-exchange]"));
+      const buttons = Array.from(chat.querySelectorAll<HTMLButtonElement>("[data-faq-suggestion]"));
+      if (!controls || !exchanges.length) return;
+
+      chat.dataset.faqReady = "true";
+      buttons.forEach((button, selectedIndex) => {
+        button.addEventListener("click", () => {
+          exchanges.forEach((exchange, index) => { exchange.hidden = index !== selectedIndex; });
+          buttons.forEach((suggestion, index) => { suggestion.hidden = index === selectedIndex; });
+          exchanges[selectedIndex]?.querySelector<HTMLElement>("[data-faq-question]")?.focus({ preventScroll: true });
+        });
+      });
+      controls.hidden = false;
+    });
+  };
+
+  initializeFaqChats();
+  document.addEventListener("astro:page-load", initializeFaqChats);
+</script>
+
+<style>
+  .faq-section {
+    background: radial-gradient(ellipse at 75% 15%, rgb(207 186 232 / 24%), transparent 42%), #f3f3f2;
+    color: #11182b;
+  }
+
+  .faq-layout {
+    display: grid;
+    grid-template-areas: "intro chat" "cta chat";
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.38fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    max-width: 1400px;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  .faq-intro { grid-area: intro; }
+  .faq-intro__title { max-width: 11ch; margin: 0; color: #2b1964; font-size: clamp(2.6rem, 4.5vw, 4.1rem); font-weight: 750; letter-spacing: -0.055em; line-height: 1.08; }
+  .faq-intro > p { max-width: 31rem; margin: 1.6rem 0 0; color: #34405e; font-size: clamp(1rem, 1.25vw, 1.15rem); line-height: 1.65; }
+
+  .faq-cta { grid-area: cta; align-self: end; padding: clamp(1.5rem, 3vw, 2.7rem); border-radius: 27px; background: linear-gradient(135deg, #352078, #29145c 70%, #49216b); box-shadow: 0 20px 40px rgb(48 25 97 / 17%); color: #fff; }
+  .faq-cta__badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .faq-cta__badges span { padding: 6px 12px; border: 1px solid rgb(255 255 255 / 22%); border-radius: 999px; background: rgb(255 255 255 / 10%); font-size: 0.78rem; font-weight: 600; }
+  .faq-cta h3 { max-width: 14ch; margin: 1.5rem 0 0; font-size: clamp(1.7rem, 2.6vw, 2.5rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1.12; }
+  .faq-cta__subtitle { margin: 1rem 0 0; color: #e1aee2; font-size: clamp(1rem, 1.4vw, 1.2rem); font-weight: 600; }
+  .faq-cta__description { max-width: 39ch; margin: 1.1rem 0 0; color: #ded6ef; font-size: clamp(0.9rem, 1.05vw, 1rem); line-height: 1.7; }
+  .faq-cta__button { display: inline-flex; align-items: center; justify-content: center; gap: 16px; margin-top: 1.6rem; padding: 14px 20px; border-radius: 12px; background: #f5b93f; box-shadow: 0 12px 22px rgb(245 185 63 / 20%); color: #111827; font-size: 0.95rem; font-weight: 700; text-decoration: none; transition: background-color 180ms ease, transform 180ms ease; }
+  .faq-cta__button:hover { background: #ffca5a; transform: translateY(-2px); }
+  .faq-cta__button svg { width: 20px; height: 20px; }
+
+  .faq-chat { grid-area: chat; overflow: hidden; border: 1px solid rgb(255 255 255 / 90%); border-radius: 30px; background: linear-gradient(140deg, #f7f3fc 0%, #fbf7f8 56%, #fffaf0 100%); box-shadow: 0 24px 55px rgb(56 33 87 / 15%), 0 4px 12px rgb(56 33 87 / 5%); }
+  .faq-chat__header { display: flex; align-items: center; gap: 14px; padding: 20px clamp(1.2rem, 2.4vw, 2.2rem); border-bottom: 1px solid #e8e0ed; }
+  .faq-chat__avatar { display: grid; width: 52px; height: 52px; flex: none; place-items: center; border: 3px solid transparent; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d8b2ff, #9149be 55%, #633ac0) padding-box, linear-gradient(120deg, #d877e1, #f9bd42) border-box; box-shadow: 0 7px 14px rgb(118 71 179 / 25%); color: #fff; font-size: 1.65rem; line-height: 1; }
+  .faq-chat__identity { min-width: 0; }
+  .faq-chat__identity p { margin: 0; color: #11182b; font-size: 1.15rem; font-weight: 750; line-height: 1.25; }
+  .faq-chat__identity > span { display: block; margin-top: 4px; color: #737f9c; font-size: 0.84rem; }
+  .faq-chat__badge { margin-left: auto; padding: 7px 14px; border-radius: 999px; background: #e0f4e9; color: #28805b; font-size: 0.8rem; font-weight: 700; }
+  .faq-chat__body { padding: clamp(1.2rem, 2.4vw, 2.2rem); }
+  .faq-chat__exchange[hidden], .faq-chat__suggestion[hidden], .faq-chat__controls[hidden] { display: none; }
+  .faq-chat__question { max-width: 83%; margin: 0 0 28px auto; padding: 18px 22px; border-radius: 22px 22px 7px 22px; background: #2d1966; box-shadow: 0 12px 22px rgb(44 25 99 / 20%); color: #fff; font-size: clamp(1rem, 1.35vw, 1.2rem); font-weight: 500; line-height: 1.45; }
+  .faq-chat__response { display: flex; align-items: flex-start; gap: 12px; }
+  .faq-chat__avatar--small { width: 40px; height: 40px; font-size: 1.25rem; }
+  .faq-chat__answer { min-width: 0; flex: 1; padding: clamp(1.1rem, 2vw, 1.8rem); border: 1px solid #ebdaef; border-radius: 7px 24px 24px 24px; background: #fff; box-shadow: 0 12px 24px rgb(47 34 73 / 8%); }
+  .faq-chat__answer > p { margin: 0; color: #34405e; font-size: clamp(0.95rem, 1.15vw, 1.1rem); line-height: 1.75; white-space: pre-line; }
+  .faq-chat__answer strong, .faq-chat__fallback strong { color: #11182b; font-weight: 700; background: linear-gradient(transparent 64%, #f8dfa1 64%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .faq-chat__topics { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px dashed #ddd3e8; color: #7d87a1; font-size: 0.78rem; }
+  .faq-chat__topic { padding: 6px 10px; border-radius: 999px; background: #f0ebf7; color: #503594; font-weight: 600; }
+  .faq-chat__controls, .faq-chat__fallback { margin-top: 2rem; }
+  .faq-chat__more { display: flex; align-items: center; gap: 9px; margin: 0 0 1rem; color: #707c9a; font-size: 0.9rem; font-weight: 600; }
+  .faq-chat__more span { color: #be82c6; font-size: 1.1rem; }
+  .faq-chat__suggestions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .faq-chat__suggestion { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px; border: 1px solid #ebe4f3; border-radius: 16px; background: #fff; box-shadow: 0 6px 15px rgb(53 41 77 / 7%); color: #121a2f; font: inherit; font-size: 0.91rem; font-weight: 500; line-height: 1.4; text-align: left; cursor: pointer; transition: border-color 180ms ease, transform 180ms ease; }
+  .faq-chat__suggestion:hover { border-color: #bba5dc; transform: translateY(-2px); }
+  .faq-chat__suggestion > span { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 12px; background: #f4e0f4; color: #462381; font-size: 1.1rem; }
+  .faq-chat__fallback details { margin-top: 10px; padding: 14px; border: 1px solid #ebe4f3; border-radius: 14px; background: #fff; color: #121a2f; }
+  .faq-chat__fallback summary { cursor: pointer; font-weight: 600; }
+  .faq-chat__fallback details p { margin: 10px 0 0; color: #34405e; line-height: 1.65; white-space: pre-line; }
+  .faq-chat__suggestion:focus-visible, .faq-cta__button:focus-visible, .faq-chat__question:focus-visible { outline: 3px solid #bc80cb; outline-offset: 3px; }
+
+  @media (max-width: 1023px) {
+    .faq-layout { grid-template-areas: "intro" "chat" "cta"; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .faq-intro__title { max-width: none; }
+    .faq-cta { align-self: auto; }
+  }
+  @media (max-width: 600px) {
+    .faq-intro__title { font-size: clamp(2.4rem, 10vw, 3.25rem); }
+    .faq-intro > p { margin-top: 1rem; }
+    .faq-chat { border-radius: 22px; }
+    .faq-chat__header { gap: 10px; }
+    .faq-chat__avatar { width: 44px; height: 44px; font-size: 1.4rem; }
+    .faq-chat__avatar--small { width: 32px; height: 32px; font-size: 1rem; }
+    .faq-chat__identity p { font-size: 1rem; }
+    .faq-chat__identity > span { font-size: 0.73rem; }
+    .faq-chat__question { max-width: 93%; padding: 15px 17px; }
+    .faq-chat__response { gap: 8px; }
+    .faq-chat__suggestions { grid-template-columns: minmax(0, 1fr); }
+    .faq-cta__button { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faq-chat__suggestion, .faq-cta__button { transition: none; }
+  }
+</style>

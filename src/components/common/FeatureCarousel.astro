@@ -1,0 +1,198 @@
+---
+import BenefitVisual from "./BenefitVisual.astro";
+
+interface Visual {
+  type: string;
+  label: string;
+  metrics: string[];
+}
+
+interface Card {
+  title: string;
+  text: string;
+  color: string;
+  visual: Visual;
+  name?: string;
+  role?: string;
+  result?: string;
+}
+
+interface Props {
+  badge: string;
+  titleId: string;
+  description: string;
+  cards: Card[];
+  eyebrow?: string;
+  testimonial?: boolean;
+}
+
+const { badge, titleId, description, cards, eyebrow, testimonial = false } = Astro.props;
+const noun = testimonial ? "opinión" : "beneficio";
+---
+
+<section class:list={["feature-section", { "feature-section--testimonial": testimonial }]} aria-labelledby={titleId}>
+  <div class="feature-panel" data-feature-carousel data-feature-noun={noun}>
+    <svg class="feature-panel__circuit" viewBox="0 0 1400 550" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80h62l42-36h128m954 15h154l35 36h25M0 492h82l42 36h135m947-10h95l36-32h63" fill="none" stroke="currentColor" stroke-width="1.5" /><circle cx="232" cy="44" r="4" fill="none" stroke="currentColor" stroke-width="1.5" /><circle cx="259" cy="528" r="4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+    <div class="feature-layout">
+      <div class="feature-intro">
+        <div class="feature-intro__badge"><span aria-hidden="true"></span>{badge}</div>
+        {eyebrow && <p class="feature-intro__eyebrow">{eyebrow}</p>}
+        <h2 id={titleId}><slot name="title" /></h2>
+        <p class="feature-intro__description">{description}</p>
+      </div>
+
+      <div class="feature-stack" data-feature-stack>
+        {cards.map((card, index) => (
+          <article class="feature-card" data-feature-card data-position={String(index)} aria-hidden={index === 0 ? "false" : "true"}>
+            <div class="feature-card__top">
+              <span class="feature-card__chip"><i style={`background-color: ${card.color}`} aria-hidden="true"></i>{testimonial ? "Testimonio" : "Estrategia digital"}</span>
+              <span class="feature-card__chip feature-card__chip--soft">{testimonial ? "Experiencia" : "Resultados"}</span>
+            </div>
+            <div class="feature-card__copy">
+              <h3>{card.title}</h3>
+              <p>{card.text}</p>
+              {card.name && <div class="feature-card__author"><div><strong>{card.name}</strong><span>{card.role}</span></div>{card.result && <span class="feature-card__result">{card.result}</span>}</div>}
+            </div>
+            <BenefitVisual type={card.visual.type} label={card.visual.label} metrics={card.visual.metrics} />
+          </article>
+        ))}
+      </div>
+
+      <div class="feature-controls">
+        <div class="feature-controls__buttons">
+          <button type="button" data-feature-prev aria-label={`Ver ${noun} anterior`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+          <button type="button" data-feature-next aria-label={`Ver siguiente ${noun}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+        </div>
+        <div class="feature-controls__progress" aria-hidden="true">{cards.map((_, index) => <span class:list={[{ "is-active": index === 0 }]} data-feature-indicator></span>)}</div>
+        <span class="feature-controls__count" data-feature-count aria-hidden="true">1 / {cards.length}</span>
+        <span class="feature-sr-only" data-feature-status aria-live="polite">{testimonial ? "Opinión" : "Beneficio"} 1 de {cards.length}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const initializeFeatureCarousels = () => {
+    document.querySelectorAll<HTMLElement>("[data-feature-carousel]").forEach((carousel) => {
+      if (carousel.dataset.ready) return;
+      const cards = Array.from(carousel.querySelectorAll<HTMLElement>("[data-feature-card]"));
+      const indicators = Array.from(carousel.querySelectorAll<HTMLElement>("[data-feature-indicator]"));
+      const count = carousel.querySelector<HTMLElement>("[data-feature-count]");
+      const status = carousel.querySelector<HTMLElement>("[data-feature-status]");
+      const stack = carousel.querySelector<HTMLElement>("[data-feature-stack]");
+      if (!cards.length) return;
+      carousel.dataset.ready = "true";
+      let current = 0;
+
+      const render = () => {
+        cards.forEach((card, index) => {
+          const position = (index - current + cards.length) % cards.length;
+          card.dataset.position = String(position);
+          card.setAttribute("aria-hidden", String(position !== 0));
+        });
+        indicators.forEach((indicator, index) => indicator.classList.toggle("is-active", index === current));
+        if (count) count.textContent = `${current + 1} / ${cards.length}`;
+        if (status) status.textContent = `${carousel.dataset.featureNoun === "opinión" ? "Opinión" : "Beneficio"} ${current + 1} de ${cards.length}`;
+      };
+
+      carousel.querySelector<HTMLButtonElement>("[data-feature-prev]")?.addEventListener("click", () => { current = (current - 1 + cards.length) % cards.length; render(); });
+      carousel.querySelector<HTMLButtonElement>("[data-feature-next]")?.addEventListener("click", () => { current = (current + 1) % cards.length; render(); });
+
+      if (stack && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+        const visibleCards = cards.slice(0, 3);
+        visibleCards.forEach((card, index) => {
+          card.classList.add("feature-card--pending");
+          card.style.setProperty("--feature-drop-delay", `${(visibleCards.length - 1 - index) * 220}ms`);
+          card.addEventListener("animationend", () => card.classList.remove("feature-card--enter"), { once: true });
+        });
+        const observer = new IntersectionObserver((entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          visibleCards.forEach((card) => { card.classList.remove("feature-card--pending"); card.classList.add("feature-card--enter"); });
+          observer.disconnect();
+        }, { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
+        observer.observe(stack);
+      }
+      render();
+    });
+  };
+
+  initializeFeatureCarousels();
+  document.addEventListener("astro:page-load", initializeFeatureCarousels);
+</script>
+
+<style>
+  .feature-section { padding: clamp(4rem, 7vw, 7rem) clamp(1.25rem, 4vw, 4rem); background: #fff; }
+  .feature-panel { position: relative; max-width: 1400px; margin: 0 auto; padding: clamp(1.5rem, 4.5vw, 4rem); overflow: hidden; border-radius: 32px; background: #f5b93f; box-shadow: 0 26px 65px rgb(17 24 39 / 12%); }
+  .feature-panel::before { position: absolute; inset: 0; background-image: radial-gradient(circle, rgb(119 76 45 / 17%) 1.3px, transparent 1.7px); background-size: 26px 26px; mask-image: linear-gradient(to bottom, transparent 15%, #000 80%); content: ""; pointer-events: none; }
+  .feature-panel__circuit { position: absolute; inset: 0; width: 100%; height: 100%; color: rgb(117 76 57 / 22%); pointer-events: none; }
+  .feature-layout { position: relative; display: grid; grid-template-areas: "intro stack" "controls stack"; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); grid-template-rows: 1fr auto; align-items: stretch; gap: 2rem clamp(2rem, 4vw, 4rem); }
+  .feature-intro { grid-area: intro; min-width: 0; align-self: center; }
+  .feature-intro__badge { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; margin-bottom: 1.4rem; padding: 9px 16px; border: 1px solid rgb(255 255 255 / 70%); border-radius: 999px; background: #fff; color: #111827; box-shadow: 0 9px 22px rgb(96 66 30 / 14%); font-size: clamp(0.72rem, 0.95vw, 0.87rem); font-weight: 600; line-height: 1.35; }
+  .feature-intro__badge span { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #b87cbd; animation: feature-badge-pulse 2s ease-in-out infinite; }
+  @keyframes feature-badge-pulse { 50% { opacity: 0.45; } }
+  .feature-intro__eyebrow { margin: 0 0 1rem; color: #514117; font-size: clamp(0.75rem, 0.95vw, 0.9rem); font-weight: 600; letter-spacing: 0.08em; }
+  .feature-intro h2 { max-width: 600px; margin: 0; color: #321b6b; font-size: clamp(2rem, 3.4vw, 3.15rem); font-weight: 700; line-height: 1.22; letter-spacing: -0.045em; }
+  .feature-section--testimonial .feature-intro h2 { font-size: clamp(2.5rem, 5vw, 4.6rem); }
+  .feature-intro :global(.sales-section__highlight) { display: inline; padding: 0.03em 0.1em 0.07em; border-radius: 0.1em; background: #f3f3f2; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .feature-intro__description { max-width: 540px; margin: clamp(1.5rem, 3vw, 2.5rem) 0 0; color: #503a16; font-size: clamp(0.98rem, 1.2vw, 1.1rem); line-height: 1.65; }
+
+  .feature-stack { grid-area: stack; position: relative; display: grid; min-width: 0; padding-right: 28px; perspective: 1200px; }
+  .feature-card { grid-area: 1 / 1; position: relative; display: flex; min-width: 0; min-height: clamp(440px, 39vw, 540px); flex-direction: column; gap: clamp(1.2rem, 2.2vw, 2rem); padding: clamp(1.3rem, 2.6vw, 2.5rem); overflow: hidden; border: 1px solid rgb(255 255 255 / 14%); border-radius: 27px; background: linear-gradient(145deg, #29125c, #1b0d47 65%, #261251); box-shadow: 0 20px 45px rgb(33 12 71 / 30%); color: #fff; opacity: 0; visibility: hidden; transform-origin: center bottom; transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease, visibility 360ms; }
+  .feature-card[data-position="0"] { z-index: 3; opacity: 1; visibility: visible; transform: none; }
+  .feature-card[data-position="1"] { z-index: 2; opacity: 1; visibility: visible; transform: translate(14px, 6px) scale(0.98); background: #49278e; }
+  .feature-card[data-position="2"] { z-index: 1; opacity: 1; visibility: visible; transform: translate(28px, 12px) scale(0.96); background: #7550ae; }
+  .feature-card:not([data-position="0"]) > * { visibility: hidden; }
+  .feature-card__top { display: flex; flex-wrap: wrap; gap: 8px; }
+  .feature-card__chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 6px 10px; border: 1px solid rgb(118 211 201 / 35%); border-radius: 999px; background: rgb(80 188 178 / 10%); color: #bce9de; font-size: clamp(0.68rem, 0.75vw, 0.77rem); font-weight: 600; line-height: 1.25; }
+  .feature-card__chip i { width: 7px; height: 7px; flex: none; border-radius: 50%; box-shadow: 0 0 0 4px rgb(255 255 255 / 8%); }
+  .feature-card__chip--soft { border-color: rgb(245 185 63 / 40%); background: rgb(245 185 63 / 8%); color: #f6d486; }
+  .feature-card__copy { display: flex; flex-direction: column; gap: 0.9rem; }
+  .feature-card h3 { margin: 0; color: #e6abe0; font-size: clamp(1.5rem, 2.25vw, 2.2rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.15; overflow-wrap: anywhere; }
+  .feature-card__copy > p { margin: 0; color: #e0d7ee; font-size: clamp(0.88rem, 1.05vw, 1rem); line-height: 1.6; }
+  .feature-card__author { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; color: #fff; font-size: 0.85rem; }
+  .feature-card__author div { min-width: 0; flex: 1 1 160px; }
+  .feature-card__author strong, .feature-card__author div span { display: block; }
+  .feature-card__author div span { margin-top: 3px; color: #c5b6dc; font-size: 0.77rem; }
+  .feature-card__result { padding: 6px 10px; border: 1px solid rgb(255 255 255 / 25%); border-radius: 999px; color: #eadff5; font-size: 0.7rem; }
+  .feature-card--pending { visibility: hidden !important; translate: 0 -110vh; }
+  .feature-card--enter { animation: feature-card-drop 1400ms linear var(--feature-drop-delay, 0ms) both; }
+  @keyframes feature-card-drop { 0% { visibility: visible; translate: 0 -110vh; animation-timing-function: cubic-bezier(0.5, 0, 0.72, 0.48); } 68% { translate: 0 14px; animation-timing-function: ease-out; } 79% { translate: 0 -18px; animation-timing-function: ease-in; } 88% { translate: 0 6px; animation-timing-function: ease-out; } 95% { translate: 0 -3px; animation-timing-function: ease-in; } 100% { visibility: visible; translate: 0 0; } }
+
+  .feature-controls { grid-area: controls; display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; }
+  .feature-controls__buttons { display: flex; gap: 10px; }
+  .feature-controls button { display: grid; width: 46px; height: 46px; place-items: center; border: 0; border-radius: 50%; background: #3b2278; box-shadow: 0 8px 18px rgb(48 26 100 / 20%); color: #fff; cursor: pointer; transition: transform 180ms ease, background-color 180ms ease; }
+  .feature-controls button:hover { transform: translateY(-2px); background: #51348e; }
+  .feature-controls button:focus-visible { outline: 3px solid #1c1239; outline-offset: 3px; }
+  .feature-controls button svg { width: 20px; height: 20px; }
+  .feature-controls__progress { display: flex; flex: 1 1 80px; gap: 5px; max-width: 200px; }
+  .feature-controls__progress span { height: 5px; min-width: 0; flex: 1; border-radius: 999px; background: rgb(89 55 83 / 28%); transition: background-color 180ms ease; }
+  .feature-controls__progress .is-active { background: #39206f; }
+  .feature-controls__count { color: #39206f; font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
+  .feature-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (max-width: 1023px) {
+    .feature-layout { grid-template-areas: "intro" "stack" "controls"; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 2rem; }
+    .feature-intro { align-self: auto; }
+    .feature-stack { padding-right: 24px; }
+    .feature-card { min-height: 440px; }
+  }
+  @media (max-width: 600px) {
+    .feature-panel { padding: 1.5rem 1.25rem 2rem; border-radius: 25px; }
+    .feature-intro h2 { font-size: clamp(1.8rem, 7vw, 2.5rem); }
+    .feature-section--testimonial .feature-intro h2 { font-size: clamp(2.4rem, 10vw, 3.4rem); }
+    .feature-stack { padding-right: 16px; }
+    .feature-card { min-height: 420px; padding: 1.2rem; border-radius: 22px; }
+    .feature-card[data-position="1"] { transform: translate(8px, 5px) scale(0.98); }
+    .feature-card[data-position="2"] { transform: translate(16px, 10px) scale(0.96); }
+    .feature-card h3 { font-size: 1.45rem; }
+    .feature-card__author { display: grid; }
+    .feature-card__result { justify-self: start; }
+    .feature-controls { gap: 0.85rem; }
+    .feature-controls__progress { flex-basis: 60px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .feature-intro__badge span { animation: none; }
+    .feature-card, .feature-controls button, .feature-controls__progress span { transition: none; }
+    .feature-card--pending, .feature-card--enter { visibility: visible !important; translate: none !important; animation: none !important; }
+  }
+</style>
