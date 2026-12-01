@@ -1,0 +1,33 @@
+---
+import FeatureCarousel from "../common/FeatureCarousel.astro";
+
+const cards = [
+  {
+    title: "Análisis de Datos",
+    text: "El realizar un análisis hace posible conocer el entorno en el que se mueve la empresa de manera interna y externa. Por lo tanto, se puede estudiar las amenazas y oportunidades. Como resultado plantear objetivos alcanzables en Growth Hacking.",
+    color: "#ef4ba8",
+    visual: { type: "chart", label: "Análisis del entorno", metrics: ["Datos", "Oportunidades", "Objetivos"] },
+  },
+  {
+    title: "Experimentos",
+    text: "Es esencial idear un producto o servicio que tenga como foco principal al consumidor y su comportamiento. Algo que él esté dispuesto a probar e invitar a los demás a hacerlo. Debido a esto, se implementa el embudo de conversión con distintas ideas creativas de optimización.",
+    color: "#8174ef",
+    visual: { type: "experiment", label: "Pruebas de crecimiento", metrics: ["Ideas", "Pruebas", "Aprendizaje"] },
+  },
+  {
+    title: "Evaluar y Escalar",
+    text: "Se centra en mejorar la idea de negocio y adaptar el producto al mercado objetivo. De igual forma la creatividad jugará un papel clave en esta fase. Sobre todo, el Growth hacker se encarga del seguimiento hasta llegar a un producto atractivo y útil.",
+    color: "#4cc8b7",
+    visual: { type: "bars", label: "Evaluación y crecimiento", metrics: ["Resultados", "Ajustes", "Escala"] },
+  },
+];
+---
+
+<FeatureCarousel
+  badge="NUESTRA METODOLOGÍA"
+  titleId="metodologia-growth-title"
+  description="Aplicamos un ciclo continuo de datos y pruebas rápidas para optimizar tu embudo de conversión y hacer crecer tu negocio de forma predecible."
+  cards={cards}
+>
+  <Fragment slot="title">Proceso de Growth Hacking: <span class="sales-section__highlight">Analiza, Experimenta y Escala</span></Fragment>
+</FeatureCarousel>

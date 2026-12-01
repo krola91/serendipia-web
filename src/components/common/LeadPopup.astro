@@ -1,0 +1,239 @@
+<dialog class="lead-popup" aria-labelledby="lead-popup-title" aria-describedby="lead-popup-description" data-lead-popup>
+  <div class="lead-popup__stage" data-lead-stage>
+  <div class="lead-popup__close-bar">
+    <button class="lead-popup__close" type="button" aria-label="Cerrar ventana" data-lead-close>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg>
+    </button>
+  </div>
+
+  <div class="lead-popup__body">
+    <div class="lead-popup__content">
+      <p class="lead-popup__badge"><span aria-hidden="true"></span>Esta semana: sin clientes nuevos</p>
+      <h2 id="lead-popup-title" tabindex="-1" data-lead-title>¿Tus campañas <strong>no</strong> generan <strong>leads</strong>?</h2>
+      <p id="lead-popup-description" class="lead-popup__intro">Si esta semana no llegaron clientes nuevos, <strong>hablemos.</strong></p>
+
+      <ul class="lead-popup__benefits">
+        <li>
+          <span class="lead-popup__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M3 10h18M7 15h3"></path></svg></span>
+          <span>Planes desde <strong>$790</strong> al mes.</span>
+        </li>
+        <li>
+          <span class="lead-popup__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15 9 12c1-4 4-7 9-8 0 5-3 8-7 10ZM9 12l-3 1-2 3 5-.5M12 15l-.5 5 3-2 1-3M8 18l-2 2"></path><circle cx="15" cy="8" r="1"></circle></svg></span>
+          <span>Campañas en <strong>Meta, Google</strong> y otros canales.</span>
+        </li>
+        <li>
+          <span class="lead-popup__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 17v-4m5 4V9m5 8V6M5 7l5-3 4 2 5-3"></path></svg></span>
+          <span><strong>Medición y reportes</strong> para seguir tus resultados.</span>
+        </li>
+      </ul>
+
+      <a class="lead-popup__cta" href="/publicidad-digital#planes-publicidad" data-lead-cta>
+        Ver planes y precios
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg>
+      </a>
+    </div>
+
+    <div class="lead-popup__visual">
+      <div class="lead-popup__channels" aria-hidden="true"><span><i></i>Meta</span><span><i></i>Google</span></div>
+      <div class="lead-popup__illustration" aria-hidden="true">
+        <img src="/sources/popup-embudo-leads.png" width="1199" height="1312" alt="" loading="lazy" decoding="async" data-lead-image />
+      </div>
+      <div class="lead-dashboard" aria-label="Ejemplo ilustrativo de leads">
+        <div class="lead-dashboard__header">
+          <span class="lead-dashboard__title"><i aria-hidden="true"></i>Leads en vivo</span>
+          <span class="lead-dashboard__example">Ejemplo</span>
+          <svg viewBox="0 0 88 24" fill="none" aria-hidden="true"><path d="M2 20c13-2 17-7 28-7s15-8 28-9 17 1 27 1" stroke="#f5b93f" stroke-width="2" stroke-linecap="round"></path><circle cx="85" cy="5" r="2.5" fill="white"></circle></svg>
+        </div>
+        <ul class="lead-dashboard__rows">
+          <li><i aria-hidden="true"></i><strong>Nuevo lead</strong><span>Meta</span><span>ahora</span></li>
+          <li><i aria-hidden="true"></i><strong>Nuevo lead</strong><span>Google</span><span>hace 1 min</span></li>
+          <li><i aria-hidden="true"></i><strong>Nuevo lead</strong><span>Meta</span><span>hace 3 min</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  </div>
+</dialog>
+
+<script>
+  const popupSeenKey = "serendipia:lead-popup-seen";
+  const popupLastPageKey = "serendipia:lead-popup-last-page";
+  const popupPageId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  let popupSeenInDocument = false;
+  let popupTimer: number | undefined;
+  let previousOverflow = "";
+
+  const readSession = (key: string) => {
+    try { return sessionStorage.getItem(key); } catch { return null; }
+  };
+  const writeSession = (key: string, value: string) => {
+    try { sessionStorage.setItem(key, value); } catch { /* The dialog still works in this document. */ }
+  };
+  const clearSeen = () => {
+    popupSeenInDocument = false;
+    try { sessionStorage.removeItem(popupSeenKey); } catch { /* Storage may be unavailable. */ }
+  };
+  const hasSeenPopup = () => popupSeenInDocument || readSession(popupSeenKey) === "1";
+
+  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  if (navigation?.type === "navigate") {
+    try {
+      if (!document.referrer || new URL(document.referrer).origin !== window.location.origin) clearSeen();
+    } catch { /* Keep the existing session when the referrer cannot be parsed. */ }
+  }
+
+  const initializeLeadPopup = () => {
+    const popup = document.querySelector<HTMLDialogElement>("[data-lead-popup]");
+    if (!popup || popup.dataset.ready) return;
+    popup.dataset.ready = "true";
+    const stage = popup.querySelector<HTMLElement>("[data-lead-stage]");
+
+    const fitPopup = () => {
+      if (!popup.open || !stage) return;
+      popup.style.width = "";
+      popup.style.height = "";
+      stage.style.width = "";
+      stage.style.transform = "";
+
+      const popupBounds = popup.getBoundingClientRect();
+      const stageBounds = stage.getBoundingClientRect();
+      if (!stageBounds.width || !stageBounds.height) return;
+      const borderWidth = popupBounds.width - popup.clientWidth;
+      const borderHeight = popupBounds.height - popup.clientHeight;
+      const availableWidth = (window.visualViewport?.width ?? window.innerWidth) - 24;
+      const availableHeight = (window.visualViewport?.height ?? window.innerHeight) - 24;
+      const scale = Math.min(1, Math.max(0, availableWidth - borderWidth) / stageBounds.width, Math.max(0, availableHeight - borderHeight) / stageBounds.height);
+
+      if (scale < 1) {
+        stage.style.width = `${stageBounds.width}px`;
+        stage.style.transform = `scale(${scale})`;
+        popup.style.width = `${stageBounds.width * scale + borderWidth}px`;
+        popup.style.height = `${stageBounds.height * scale + borderHeight}px`;
+      }
+    };
+    window.addEventListener("resize", fitPopup);
+    window.visualViewport?.addEventListener("resize", fitPopup);
+
+    const closePopup = () => {
+      if (!popup.open) return;
+      popup.close();
+      document.documentElement.style.overflow = previousOverflow;
+    };
+    popup.querySelector<HTMLButtonElement>("[data-lead-close]")?.addEventListener("click", closePopup);
+    popup.querySelector<HTMLAnchorElement>("[data-lead-cta]")?.addEventListener("click", closePopup);
+    popup.addEventListener("click", (event) => {
+      if (event.target !== popup) return;
+      const bounds = popup.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closePopup();
+    });
+    popup.addEventListener("close", () => { document.documentElement.style.overflow = previousOverflow; });
+
+    const schedulePopup = () => {
+      if (popupTimer !== undefined) window.clearTimeout(popupTimer);
+      if (hasSeenPopup() || popup.open) return;
+      const image = popup.querySelector<HTMLImageElement>("[data-lead-image]");
+      if (image) image.loading = "eager";
+      popupTimer = window.setTimeout(() => {
+        popupTimer = undefined;
+        if (hasSeenPopup() || popup.open || !popup.isConnected) return;
+        try {
+          popup.showModal();
+          popupSeenInDocument = true;
+          writeSession(popupSeenKey, "1");
+          previousOverflow = document.documentElement.style.overflow;
+          document.documentElement.style.overflow = "hidden";
+          fitPopup();
+          if ("fonts" in document) void document.fonts.ready.then(fitPopup);
+          popup.querySelector<HTMLElement>("[data-lead-title]")?.focus({ preventScroll: true });
+        } catch { /* Do not mark the modal as seen if the browser cannot open it. */ }
+      }, 7000);
+    };
+
+    if (document.readyState === "complete") schedulePopup();
+    else window.addEventListener("load", schedulePopup, { once: true });
+
+    window.addEventListener("pagehide", () => {
+      if (popupTimer !== undefined) { window.clearTimeout(popupTimer); popupTimer = undefined; }
+      writeSession(popupLastPageKey, popupPageId);
+    });
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      if (readSession(popupLastPageKey) === popupPageId) {
+        closePopup();
+        clearSeen();
+      }
+      schedulePopup();
+    });
+  };
+
+  initializeLeadPopup();
+  document.addEventListener("astro:page-load", initializeLeadPopup);
+</script>
+
+<style>
+  .lead-popup { box-sizing: border-box; width: min(960px, calc(100% - 32px)); max-width: none; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow: hidden; border: 1px solid rgb(196 165 241 / 20%); border-radius: 24px; background: #0d0624; box-shadow: 0 30px 90px rgb(11 5 34 / 45%); color: #fff; font-family: var(--font-sans); }
+  .lead-popup::backdrop { background: rgb(9 5 24 / 72%); backdrop-filter: blur(5px); }
+  .lead-popup__stage { position: relative; transform-origin: top left; }
+  .lead-popup__close-bar { position: absolute; z-index: 3; top: 0; right: 0; pointer-events: none; }
+  .lead-popup__close { display: grid; width: 40px; height: 40px; place-items: center; margin: 14px 14px 0 0; border: 0; border-radius: 50%; background: #f5b93f; box-shadow: 0 8px 24px rgb(245 185 63 / 25%); color: #111827; cursor: pointer; pointer-events: auto; }
+  .lead-popup__close svg { width: 20px; height: 20px; }
+  .lead-popup__body { position: relative; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); align-items: center; gap: clamp(1rem, 2.5vw, 2rem); padding: clamp(1.4rem, 2.7vw, 2.25rem); background: linear-gradient(rgb(166 138 213 / 4%) 1px, transparent 1px), linear-gradient(90deg, rgb(166 138 213 / 4%) 1px, transparent 1px), radial-gradient(ellipse at 95% 100%, rgb(102 57 180 / 48%), transparent 46%), linear-gradient(125deg, #1d1048, #0b0520 52%, #12082f); background-size: 44px 44px, 44px 44px, auto, auto; }
+  .lead-popup__content { min-width: 0; }
+  .lead-popup__badge { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin: 0 0 0.8rem; padding: 7px 12px; border: 1px solid rgb(255 255 255 / 80%); border-radius: 999px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); color: #111827; font-size: clamp(0.66rem, 0.85vw, 0.78rem); font-weight: 600; line-height: 1.3; }
+  .lead-popup__badge span { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #b87cbd; }
+  .lead-popup h2 { max-width: 15ch; margin: 0; color: #fff; font-size: clamp(2rem, 3.3vw, 3rem); font-weight: 750; letter-spacing: -0.055em; line-height: 1.08; }
+  .lead-popup h2 strong, .lead-popup__intro strong, .lead-popup__benefits strong { color: #f5b93f; font-weight: 700; }
+  .lead-popup__intro { max-width: 32rem; margin: 0.7rem 0 0; color: #e1d9ef; font-size: clamp(0.88rem, 1.1vw, 1rem); line-height: 1.45; }
+  .lead-popup__benefits { display: grid; gap: 0.45rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+  .lead-popup__benefits li { position: relative; display: flex; align-items: center; gap: 0.75rem; min-width: 0; color: #e9e1f5; font-size: clamp(0.8rem, 1vw, 0.94rem); line-height: 1.35; }
+  .lead-popup__benefits li:not(:last-child)::after { position: absolute; z-index: 0; top: 100%; left: 17px; height: 0.45rem; border-left: 2px dashed rgb(245 185 63 / 60%); content: ""; }
+  .lead-popup__icon { position: relative; z-index: 1; display: grid; width: 36px; height: 36px; flex: none; place-items: center; border: 1px solid rgb(255 255 255 / 25%); border-radius: 11px; background: linear-gradient(135deg, #7343ce, #b455b6); box-shadow: 0 8px 18px rgb(116 58 182 / 27%); color: #fff; }
+  .lead-popup__icon svg { width: 19px; height: 19px; }
+  .lead-popup__cta { display: inline-flex; align-items: center; justify-content: center; gap: 13px; margin-top: 1rem; padding: 12px 17px; border-radius: 11px; background: #f5b93f; box-shadow: 0 12px 24px rgb(245 185 63 / 22%); color: #111827; font-size: 0.88rem; font-weight: 700; text-decoration: none; transition: background-color 180ms ease, transform 180ms ease; }
+  .lead-popup__cta:hover { transform: translateY(-2px); background: #ffca5a; }
+  .lead-popup__cta svg { width: 18px; height: 18px; }
+  .lead-popup__close:focus-visible, .lead-popup__cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .lead-popup h2:focus { outline: none; }
+  .lead-popup__visual { display: flex; min-width: 0; width: 100%; max-width: 340px; flex-direction: column; align-items: center; justify-content: center; justify-self: center; padding-top: 1.5rem; }
+  .lead-popup__channels { display: flex; width: 100%; max-width: 245px; justify-content: space-between; gap: 1rem; }
+  .lead-popup__channels span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid rgb(255 255 255 / 20%); border-radius: 999px; background: rgb(255 255 255 / 7%); color: #fff; font-size: 0.72rem; font-weight: 600; }
+  .lead-popup__channels i { width: 7px; height: 7px; border-radius: 50%; background: #5ca4ff; }
+  .lead-popup__channels span:last-child i { background: #3bcf9b; }
+  .lead-popup__illustration { position: relative; width: min(78%, 235px); aspect-ratio: 1199 / 920; overflow: hidden; }
+  .lead-popup__illustration img { position: absolute; top: 0; left: 0; display: block; width: 100%; height: auto; }
+  .lead-dashboard { position: relative; z-index: 1; width: 100%; margin-top: -0.35rem; padding: 9px; border: 1px solid rgb(214 190 242 / 28%); border-radius: 15px; background: rgb(22 10 58 / 94%); box-shadow: 0 12px 30px rgb(0 0 0 / 20%); }
+  .lead-dashboard__header { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: #fff; font-size: 0.7rem; font-weight: 700; }
+  .lead-dashboard__title { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .lead-dashboard__title i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #3bcf9b; box-shadow: 0 0 0 3px rgb(59 207 155 / 18%); }
+  .lead-dashboard__example { color: #b7a8d1; font-size: 0.58rem; font-weight: 500; }
+  .lead-dashboard__header svg { width: 62px; height: 18px; margin-left: auto; }
+  .lead-dashboard__rows { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+  .lead-dashboard__rows li { display: grid; grid-template-columns: 8px minmax(0, 1fr) 3.1rem 4.2rem; align-items: center; gap: 6px; min-width: 0; padding: 5px 7px; border: 1px solid transparent; border-radius: 8px; color: #c9bddf; font-size: 0.65rem; line-height: 1.2; white-space: nowrap; }
+  .lead-dashboard__rows li:first-child { border-color: rgb(245 185 63 / 50%); background: rgb(245 185 63 / 12%); }
+  .lead-dashboard__rows li i { width: 8px; height: 8px; border-radius: 50%; background: #b558b7; }
+  .lead-dashboard__rows li:nth-child(2) i { background: #6c4bd5; }
+  .lead-dashboard__rows li:nth-child(3) i { background: #9662e5; }
+  .lead-dashboard__rows li strong { color: #fff; font-weight: 600; }
+  .lead-dashboard__rows li:first-child span:last-child { color: #f5b93f; font-weight: 700; }
+  @media (max-width: 767px) {
+    .lead-popup { width: min(470px, calc(100% - 24px)); border-radius: 20px; }
+    .lead-popup__close { width: 34px; height: 34px; margin: 9px 9px 0 0; }
+    .lead-popup__close svg { width: 17px; height: 17px; }
+    .lead-popup__body { display: block; padding: 1.15rem 1rem 1rem; }
+    .lead-popup__badge { max-width: calc(100% - 40px); margin-bottom: 0.65rem; padding: 6px 10px; font-size: 0.62rem; }
+    .lead-popup h2 { max-width: calc(100% - 110px); font-size: clamp(1.5rem, 6.3vw, 2.1rem); }
+    .lead-popup__intro { max-width: calc(100% - 110px); margin-top: 0.55rem; font-size: 0.76rem; }
+    .lead-popup__benefits { gap: 0.35rem; margin-top: 0.8rem; }
+    .lead-popup__benefits li { gap: 0.6rem; font-size: 0.75rem; }
+    .lead-popup__benefits li:not(:last-child)::after { left: 14px; height: 0.35rem; }
+    .lead-popup__icon { width: 30px; height: 30px; border-radius: 9px; }
+    .lead-popup__icon svg { width: 17px; height: 17px; }
+    .lead-popup__cta { width: 100%; margin-top: 0.8rem; padding: 10px 14px; font-size: 0.8rem; }
+    .lead-popup__visual { display: block; max-width: none; margin-top: 0.7rem; padding: 0; }
+    .lead-popup__channels { display: none; }
+    .lead-popup__illustration { position: absolute; top: 52px; right: 0.75rem; width: min(26%, 100px); margin: 0; }
+    .lead-dashboard { margin-top: 0; }
+    .lead-dashboard__rows li { grid-template-columns: 8px minmax(0, 1fr) 2.7rem 3.8rem; gap: 5px; font-size: 0.61rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .lead-popup__cta { transition: none; } }
+</style>

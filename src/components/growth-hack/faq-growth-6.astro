@@ -1,0 +1,26 @@
+---
+import FaqChat from "../common/FaqChat.astro";
+
+const faqs = [
+  {
+    question: "¿Quién se encarga del Growth Hacking?",
+    answer: "Un growth hacker, un especialista enfocado en cumplir tus objetivos manera eficiente, efectiva y, sobre todo, que permite reducir todos los costos posibles. Este experto conoce todos los ámbitos y áreas del marketing digital, por lo que permitirá enfocar sus estrategias en acciones concretas.",
+    highlights: ["un especialista enfocado en cumplir tus objetivos", "reducir todos los costos posibles"],
+    tags: ["Growth hacker", "Objetivos", "Estrategia"],
+  },
+  {
+    question: "¿Cómo aplicar una estrategia de Growth Hacking?",
+    answer: "La base del growth hacking es la metodología del ensayo y error. A través de técnicas creativas, innovadoras y poco explotadas, buscan hacer crecer la presencia de una marca, los interesados en un servicio y las conversiones finales orientadas a la fidelización.",
+    highlights: ["la metodología del ensayo y error", "conversiones finales orientadas a la fidelización"],
+    tags: ["Experimentación", "Crecimiento", "Fidelización"],
+  },
+  {
+    question: "¿En cuanto tiempo se ven resultados?",
+    answer: "El proceso y el ritmo del growth hacking es diferente y se hace en paralelo. Son victorias mes a mes o incluso semana a semana.",
+    highlights: ["victorias mes a mes o incluso semana a semana"],
+    tags: ["Resultados", "Crecimiento"],
+  },
+];
+---
+
+<FaqChat title="¿Aún tienes dudas?" titleId="faq-growth-title" faqs={faqs} />

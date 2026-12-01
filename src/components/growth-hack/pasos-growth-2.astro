@@ -1,0 +1,14 @@
+---
+import ProcessTimeline from "../common/ProcessTimeline.astro";
+
+const steps = [
+  { title: "Concentrar esfuerzos en el principal problema o recurso.", badge: "Enfocando", illustration: "growth-focus" },
+  { title: "Encontrar solución a este problema y priorizar ideas.", badge: "Priorizando", illustration: "growth-prioritize" },
+  { title: "Buscar formas rápidas de aplicar estas ideas.", badge: "Probando", illustration: "growth-test" },
+  { title: "Utilizar este aprendizaje para generar nuevas ideas y nuevas pruebas.", badge: "Aprendiendo", illustration: "growth-learn" },
+];
+---
+
+<ProcessTimeline steps={steps} subtitle="Un ciclo ágil de mejora continua para validar ideas rápidas y multiplicar tus resultados.">
+  <Fragment slot="title">Pequeñas acciones con <span class="home-highlight">gran repercusión</span></Fragment>
+</ProcessTimeline>
