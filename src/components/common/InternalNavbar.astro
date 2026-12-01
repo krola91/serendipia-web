@@ -195,6 +195,9 @@ const isWebDesignPage = Astro.url.pathname.replace(/\/$/, "") === "/diseno-web";
     -webkit-backdrop-filter: blur(22px) saturate(150%);
   }
   .internal-header:not(.internal-header--embedded) .internal-header__bar {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
     box-shadow: 0 18px 45px rgb(40 24 75 / 18%), 0 4px 12px rgb(17 24 39 / 8%), inset 0 1px 0 #fff;
   }
 
@@ -271,6 +274,7 @@ const isWebDesignPage = Astro.url.pathname.replace(/\/$/, "") === "/diseno-web";
   .internal-mega__column { min-width: 0; }
   .internal-mega__column:not(:first-child) { border-left: 1px solid #edeaf2; padding-left: clamp(8px, 1.2vw, 20px); }
   .internal-mega__heading { margin: 0 0 11px; color: #685b7e; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em; }
+  .internal-mobile__group .internal-mega__heading { text-decoration: underline; text-decoration-color: rgb(64 39 118 / 42%); text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .internal-mega__column ul { display: grid; gap: 5px; margin: 0; padding: 0; }
   .internal-mega__item { display: flex; align-items: flex-start; gap: 9px; padding: 8px 5px; border-radius: 10px; color: #242035; transition: background 180ms ease; }
   .internal-mega__item:hover { background: #f4f0fa; }
@@ -326,6 +330,8 @@ const isWebDesignPage = Astro.url.pathname.replace(/\/$/, "") === "/diseno-web";
     .internal-mobile__primary > a.is-current, .internal-mobile__primary > button[aria-expanded="true"] { background: #eee9f8; color: #402776; font-weight: 650; }
     .internal-mobile__groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: 16px 10px; }
     .internal-mobile__group { min-width: 0; }
+    .internal-mobile__group:nth-child(even) { position: relative; }
+    .internal-mobile__group:nth-child(even)::before { position: absolute; top: 6px; bottom: 6px; left: -9px; width: 1px; background: rgb(64 39 118 / 12%); content: ""; pointer-events: none; }
     .internal-mobile__feature { grid-column: 1 / -1; padding: 18px; border-radius: 16px; background: #402776; color: #fff; }
     .internal-mobile__feature > span { display: block; color: #f5b93f; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; }
     .internal-mobile__feature strong { display: block; margin-top: 8px; font-size: 0.95rem; line-height: 1.35; }
@@ -336,6 +342,7 @@ const isWebDesignPage = Astro.url.pathname.replace(/\/$/, "") === "/diseno-web";
 
   @media (max-width: 580px) {
     .internal-mobile__groups { grid-template-columns: 1fr; gap: 14px; }
+    .internal-mobile__group:nth-child(even)::before { display: none; }
     .internal-mobile__feature { grid-column: auto; }
     .internal-mega__item strong { font-size: 0.79rem; }
     .internal-mega__item small { font-size: 0.7rem; }
