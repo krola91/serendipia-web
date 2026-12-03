@@ -5,6 +5,8 @@ import Footer from "../components/common/footer.astro";
 import MobileTabMenu from "../components/common/MobileTabMenu.astro";
 import LeadPopup from "../components/common/LeadPopup.astro";
 import WhatsAppButton from "../components/common/WhatsAppButton.astro";
+import { getImage } from "astro:assets";
+import socialFavicon from "../assets/favicon-social.webp";
 import "../styles/style.css";
 
 interface Props {
@@ -24,6 +26,9 @@ const {
   noindex = false,
 } = Astro.props;
 const pathname = Astro.url.pathname.replace(/\/$/, "");
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
+const socialImage = await getImage({ src: socialFavicon, format: "png" });
+const socialImageUrl = new URL(socialImage.src, Astro.site ?? Astro.url.origin);
 const mobileCurrentPage = navigation === "internal"
   ? pathname === "/publicidad-digital" ? "publicidad-digital" : pathname === "/contacto" ? "contacto" : "internal"
   : "home";
@@ -35,7 +40,23 @@ const mobileCurrentPage = navigation === "internal"
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
-    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={pageUrl} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Serendipia" />
+    <meta property="og:locale" content="es_EC" />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={socialImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="Logotipo de Serendipia" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImageUrl} />
+    <meta name="twitter:image:alt" content="Logotipo de Serendipia" />
     <meta name="generator" content={Astro.generator} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

@@ -146,7 +146,7 @@
           if ("fonts" in document) void document.fonts.ready.then(fitPopup);
           popup.querySelector<HTMLElement>("[data-lead-title]")?.focus({ preventScroll: true });
         } catch { /* Do not mark the modal as seen if the browser cannot open it. */ }
-      }, 7000);
+      }, 10000);
     };
 
     if (document.readyState === "complete") schedulePopup();
