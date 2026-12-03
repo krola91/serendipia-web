@@ -542,6 +542,9 @@ section .services-deck .service-card.is-auto-flipping {
   height: 18px;
 }
 
+a.service-card__link { cursor: pointer; text-decoration: none; }
+a.service-card__link:focus-visible { outline: 3px solid #503aa8; outline-offset: 3px; }
+
 .service-card__description {
   position: absolute;
   z-index: 2;
@@ -849,7 +852,7 @@ section .services-deck .service-card.is-auto-flipping {
     transform: translateY(-50%);
   }
 
-  .mobile-tab svg { width: 23px; height: 23px; }
+  .mobile-tab svg, .mobile-tab img { width: 23px; height: 23px; }
   .mobile-tab.is-active { background: #402776; color: white; box-shadow: 0 6px 18px rgb(64 39 118 / 25%); }
   .mobile-tab:focus-visible, .mobile-tab-popup a:focus-visible { outline: 2px solid #402776; outline-offset: 2px; }
   .mobile-tab-popup {

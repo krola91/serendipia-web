@@ -1,0 +1,230 @@
+---
+const interests = ["Estrategia digital", "Redes sociales", "Publicidad", "Sitio web", "Automatización con IA"];
+---
+
+<div class="contact-page" data-contact-page>
+  <section class="contact-hero" aria-labelledby="service-page-title">
+    <div class="contact-hero__content">
+      <span class="contact-hero__badge"><span aria-hidden="true"></span> Conversemos sobre tu proyecto</span>
+      <h1 id="service-page-title">Contáctanos</h1>
+      <p>Te invitamos a tomarnos una cerveza juntos para que confirmes que tenemos muchas cosas en común y <span class="home-highlight">somos el Match Perfecto</span></p>
+    </div>
+  </section>
+
+  <div class="contact-content">
+    <section class="contact-panel contact-form-panel" aria-labelledby="contact-form-title">
+      <div class="contact-form__heading">
+        <h2 id="contact-form-title">Déjanos <span class="home-highlight">tus datos</span></h2>
+        <div class="contact-progress" role="progressbar" aria-label="Progreso del formulario" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-contact-progress>
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <defs><linearGradient id="contact-progress-gradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5b93f" /><stop offset="1" stop-color="#b86bb5" /></linearGradient></defs>
+            <circle class="contact-progress__track" cx="50" cy="50" r="42" />
+            <circle class="contact-progress__fill" cx="50" cy="50" r="42" data-contact-progress-ring />
+          </svg>
+          <span><strong data-contact-percent>0</strong>%<small>match</small></span>
+        </div>
+      </div>
+
+      <p class="contact-bubble" aria-live="polite" data-contact-bubble>Cuéntanos quién eres y qué te gustaría lograr.</p>
+
+      <form class="contact-form" data-contact-form>
+        <div class="contact-form__row">
+          <div class="contact-field">
+            <label for="contact-name">Tu nombre</label>
+            <input id="contact-name" type="text" autocomplete="name" placeholder="María Pérez" minlength="2" required data-contact-name />
+          </div>
+          <div class="contact-field">
+            <label for="contact-email">Tu correo</label>
+            <input id="contact-email" type="email" autocomplete="email" placeholder="tu@empresa.com" required data-contact-email />
+          </div>
+        </div>
+
+        <fieldset class="contact-field contact-interests">
+          <legend>¿Qué quieres lograr?</legend>
+          <div class="contact-interests__chips">
+            {interests.map((interest) => <label><input type="checkbox" value={interest} data-contact-interest /><span>{interest}</span></label>)}
+          </div>
+        </fieldset>
+
+        <div class="contact-field">
+          <label for="contact-message">Cuéntanos en una frase</label>
+          <textarea id="contact-message" placeholder="Queremos vender más en línea y no sabemos por dónde empezar." minlength="10" required data-contact-message></textarea>
+        </div>
+
+        <button type="button" class="contact-form__send" data-contact-demo>Probar formulario <span aria-hidden="true">↗</span></button>
+        <p class="contact-form__note">Formulario de ejemplo: no se envían datos.</p>
+        <p class="contact-form__status" aria-live="polite" data-contact-status></p>
+      </form>
+    </section>
+
+    <aside class="contact-aside" aria-label="Información de contacto">
+      <div class="contact-panel contact-info">
+        <div class="contact-info__item">
+          <span class="contact-info__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" /></svg></span>
+          <div><h3>Teléfono</h3><a href="tel:+593998772196">+593 99 877 2196</a><button type="button" data-contact-copy="+593998772196">Copiar</button></div>
+        </div>
+        <div class="contact-info__item">
+          <span class="contact-info__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></svg></span>
+          <div><h3>E-mail</h3><a href="mailto:info@serendipia.ec">info@serendipia.ec</a><button type="button" data-contact-copy="info@serendipia.ec">Copiar</button></div>
+        </div>
+        <div class="contact-info__item">
+          <span class="contact-info__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z" /><circle cx="12" cy="10" r="2.5" /></svg></span>
+          <div><h3>Dirección</h3><address>Victor Emilio Estrada 1021<br />Guayaquil, Ecuador</address></div>
+        </div>
+      </div>
+
+      <div class="contact-panel contact-social">
+        <h3>La primera cerveza va por nuestra cuenta</h3>
+        <p>Escríbenos o síguenos. Mientras llega el día, conoce cómo pensamos.</p>
+        <a href="https://www.linkedin.com/company/agencia-de-marketing-digital-serendipia/" target="_blank" rel="noopener noreferrer" aria-label="Visitar LinkedIn de Serendipia, abre en otra pestaña">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.5 8.8h3.7V20H4.5zM6.3 3a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zM10.5 8.8H14v1.5c.5-.9 1.8-1.8 3.6-1.8 3.8 0 4.5 2.4 4.5 5.6V20h-3.7v-5.2c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8V20h-3.7z" /></svg>
+          Síguenos en LinkedIn <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  const initializeContactPage = () => {
+    document.querySelectorAll<HTMLElement>("[data-contact-page]").forEach((page) => {
+      if (page.dataset.contactReady) return;
+      const form = page.querySelector<HTMLFormElement>("[data-contact-form]");
+      const name = page.querySelector<HTMLInputElement>("[data-contact-name]");
+      const email = page.querySelector<HTMLInputElement>("[data-contact-email]");
+      const message = page.querySelector<HTMLTextAreaElement>("[data-contact-message]");
+      const interests = Array.from(page.querySelectorAll<HTMLInputElement>("[data-contact-interest]"));
+      const progress = page.querySelector<HTMLElement>("[data-contact-progress]");
+      const ring = page.querySelector<SVGCircleElement>("[data-contact-progress-ring]");
+      const percentage = page.querySelector<HTMLElement>("[data-contact-percent]");
+      const bubble = page.querySelector<HTMLElement>("[data-contact-bubble]");
+      const status = page.querySelector<HTMLElement>("[data-contact-status]");
+      const button = page.querySelector<HTMLButtonElement>("[data-contact-demo]");
+      if (!form || !name || !email || !message || !interests.length || !progress || !ring || !percentage || !bubble || !status || !button) return;
+      page.dataset.contactReady = "true";
+
+      const updateProgress = () => {
+        const complete = [name.value.trim().length >= 2, email.value.trim() !== "" && email.validity.valid, interests.some((item) => item.checked), message.value.trim().length >= 10].filter(Boolean).length;
+        const value = complete * 25;
+        percentage.textContent = String(value);
+        progress.setAttribute("aria-valuenow", String(value));
+        progress.setAttribute("aria-valuetext", `${value}% del formulario completado`);
+        ring.style.strokeDashoffset = String(264 * (1 - value / 100));
+        const messages = [
+          "Cuéntanos quién eres y qué te gustaría lograr.",
+          "Buen comienzo. Sigue completando tus datos.",
+          "Vamos por la mitad. Tu idea comienza a tomar forma.",
+          "Ya casi terminamos. Completa el dato que falta.",
+          "¡Listo! Has completado el formulario de ejemplo.",
+        ];
+        if (bubble.textContent !== messages[complete]) bubble.textContent = messages[complete];
+        status.textContent = "";
+      };
+
+      form.addEventListener("submit", (event) => event.preventDefault());
+      form.addEventListener("input", updateProgress);
+      form.addEventListener("change", updateProgress);
+      button.addEventListener("click", () => {
+        if (!form.reportValidity()) return;
+        if (!interests.some((item) => item.checked)) {
+          status.textContent = "Elige al menos un interés para completar el ejemplo.";
+          interests[0].focus();
+          return;
+        }
+        status.textContent = "Formulario de ejemplo completado. No se ha enviado información.";
+      });
+
+      page.querySelectorAll<HTMLButtonElement>("[data-contact-copy]").forEach((copyButton) => {
+        copyButton.addEventListener("click", async () => {
+          try {
+            if (!navigator.clipboard) throw new Error("Clipboard unavailable");
+            await navigator.clipboard.writeText(copyButton.dataset.contactCopy ?? "");
+            copyButton.textContent = "Copiado";
+          } catch {
+            copyButton.textContent = "No se pudo copiar";
+          }
+          window.setTimeout(() => { copyButton.textContent = "Copiar"; }, 2000);
+        });
+      });
+      updateProgress();
+    });
+  };
+
+  initializeContactPage();
+  document.addEventListener("astro:page-load", initializeContactPage);
+</script>
+
+<style>
+  .contact-page { background: #fff; color: #111827; }
+  .contact-hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(8.5rem, 11vw, 10rem) 1.25rem 3.5rem;
+    background:
+      radial-gradient(ellipse 35% 30% at 35% 18%, rgba(224, 151, 244, 0.70) 0%, rgba(234, 190, 239, 0.44) 38%, transparent 75%),
+      radial-gradient(ellipse 45% 40% at 68% 55%, rgba(177, 178, 255, 0.52) 0%, rgba(205, 204, 255, 0.28) 45%, transparent 78%),
+      radial-gradient(ellipse 34% 34% at 68% 82%, rgba(81, 68, 242, 0.90) 0%, rgba(105, 91, 247, 0.68) 32%, rgba(151, 143, 250, 0.38) 55%, transparent 78%),
+      #f8f9f7;
+    text-align: center;
+  }
+  .contact-hero__content { position: relative; max-width: 780px; margin-inline: auto; }
+  .contact-hero__badge { display: inline-flex; align-items: center; gap: 9px; padding: 9px 15px; border: 1px solid #e7e0f0; border-radius: 999px; background: #fff; box-shadow: 0 6px 18px rgb(64 39 118 / 7%); color: #503aa8; font-size: .8rem; font-weight: 650; }
+  .contact-hero__badge span { width: 8px; height: 8px; border-radius: 50%; background: #f5b93f; }
+  .contact-hero h1 { margin: 1.5rem 0 1rem; color: #191236; font-size: clamp(2.5rem, 5.4vw, 4.7rem); font-weight: 750; line-height: 1.1; letter-spacing: -.045em; }
+  .contact-hero p { max-width: 42rem; margin: 0 auto; color: #636776; font-family: var(--font-display); font-size: clamp(1rem, 1.5vw, 1.2rem); line-height: 1.75; }
+  .contact-hero p .home-highlight { color: #191236; font-weight: 600; }
+  .contact-content { display: grid; max-width: 1060px; grid-template-columns: minmax(0, 1.2fr) minmax(270px, .8fr); gap: 24px; align-items: start; margin: 0 auto; padding: 0 1.25rem clamp(4.5rem, 7vw, 6.5rem); }
+  .contact-panel { border: 1px solid #ebe6f1; border-radius: 24px; background: #fff; box-shadow: 0 18px 45px rgb(62 42 105 / 9%); }
+  .contact-form-panel { padding: clamp(1.35rem, 2.6vw, 2rem); }
+  .contact-form__heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .contact-form__heading h2 { margin: 0; color: #20183e; font-size: clamp(1.55rem, 2.4vw, 2rem); font-weight: 700; line-height: 1.3; letter-spacing: -.035em; }
+  .contact-progress { position: relative; width: 88px; height: 88px; flex: none; }
+  .contact-progress svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .contact-progress circle { fill: none; stroke-width: 8; stroke-linecap: round; }
+  .contact-progress__track { stroke: #ede9f4; }
+  .contact-progress__fill { stroke: url(#contact-progress-gradient); stroke-dasharray: 264; stroke-dashoffset: 264; transition: stroke-dashoffset .6s ease; }
+  .contact-progress > span { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; color: #30214d; font-size: 1.3rem; font-weight: 700; line-height: 1; text-align: center; }
+  .contact-progress small { display: block; flex-basis: 100%; margin-top: 3px; color: #777486; font-size: .62rem; font-weight: 500; }
+  .contact-bubble { margin: 1.25rem 0 1.5rem; padding: 14px 16px; border: 1px solid #e8e1f2; border-radius: 16px 16px 16px 5px; background: #f8f5fc; color: #5b5e6b; font-family: var(--font-display); font-size: .9rem; line-height: 1.6; }
+  .contact-form__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .contact-field { min-width: 0; margin: 0 0 1.2rem; padding: 0; border: 0; }
+  .contact-field > label, .contact-field > legend { display: block; margin-bottom: 7px; color: #646675; font-family: var(--font-display); font-size: .82rem; font-weight: 600; }
+  .contact-field > input, .contact-field textarea { display: block; width: 100%; padding: 13px 14px; border: 1.5px solid #e7e2ee; border-radius: 12px; background: #faf9fc; color: #373b46; font-family: var(--font-display); font-size: 1rem; line-height: 1.45; }
+  .contact-field > input::placeholder, .contact-field textarea::placeholder { color: #9998a3; }
+  .contact-field textarea { min-height: 105px; resize: vertical; }
+  .contact-field > input:focus, .contact-field textarea:focus { outline: none; border-color: #a77bc8; box-shadow: 0 0 0 4px rgb(167 123 200 / 14%); }
+  .contact-interests__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .contact-interests__chips label { position: relative; margin: 0; }
+  .contact-interests__chips input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .contact-interests__chips span { display: inline-flex; align-items: center; min-height: 38px; padding: 8px 12px; border: 1px solid #e5deed; border-radius: 999px; background: #faf9fc; color: #5f6270; font-size: .78rem; line-height: 1.3; cursor: pointer; }
+  .contact-interests__chips input:checked + span { border-color: #503aa8; background: #503aa8; color: #fff; }
+  .contact-interests__chips input:focus-visible + span, .contact-form__send:focus-visible, .contact-info a:focus-visible, .contact-info button:focus-visible, .contact-social a:focus-visible { outline: 3px solid #9b73d2; outline-offset: 3px; }
+  .contact-form__send { display: inline-flex; min-height: 49px; align-items: center; justify-content: center; gap: 14px; padding: 12px 19px; border: 0; border-radius: 12px; background: #f5b93f; color: #161b2b; font-size: .9rem; font-weight: 700; cursor: pointer; }
+  .contact-form__send:hover { background: #ffc954; }
+  .contact-form__note { margin: .8rem 0 0; color: #858694; font-family: var(--font-display); font-size: .73rem; line-height: 1.5; }
+  .contact-form__status { margin: .5rem 0 0; color: #503aa8; font-size: .8rem; line-height: 1.5; }
+  .contact-form__status:empty { display: none; }
+  .contact-aside { display: grid; gap: 18px; }
+  .contact-info { padding: 3px 22px; }
+  .contact-info__item { display: flex; align-items: flex-start; gap: 14px; padding: 21px 0; border-bottom: 1px solid #edeaf1; }
+  .contact-info__item:last-child { border: 0; }
+  .contact-info__item > div { min-width: 0; }
+  .contact-info__icon { display: grid; width: 42px; height: 42px; flex: none; place-items: center; border-radius: 12px; background: #f1edf7; color: #75628f; }
+  .contact-info__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .contact-info h3 { margin: 0 0 4px; color: #545866; font-size: .95rem; font-weight: 700; }
+  .contact-info a, .contact-info address { display: block; color: #747783; font-family: var(--font-display); font-size: .86rem; font-style: normal; line-height: 1.55; overflow-wrap: anywhere; text-decoration: none; }
+  .contact-info a:hover { color: #503aa8; }
+  .contact-info button { margin-top: 7px; padding: 3px 10px; border: 1px solid #e7e3eb; border-radius: 999px; background: transparent; color: #85828f; font-size: .7rem; cursor: pointer; }
+  .contact-info button:hover { border-color: #bba9d3; color: #503aa8; }
+  .contact-social { padding: 22px; border-color: #503aa8; background: #503aa8; }
+  .contact-social h3 { margin: 0; color: #fff; font-size: 1rem; font-weight: 700; line-height: 1.35; }
+  .contact-social p { margin: .6rem 0 1rem; color: #f0ecff; font-family: var(--font-display); font-size: .82rem; line-height: 1.6; }
+  .contact-social a { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-size: .8rem; font-weight: 650; text-decoration: none; }
+  .contact-social a:hover { color: #f5b93f; }
+  .contact-social a:focus-visible { outline-color: #f5b93f; }
+  .contact-social svg { width: 19px; height: 19px; }
+  @media (max-width: 850px) { .contact-content { max-width: 620px; grid-template-columns: 1fr; } }
+  @media (max-width: 767px) { .contact-hero { padding-top: 4.5rem; padding-bottom: 2.5rem; } }
+  @media (max-width: 480px) { .contact-content { padding-inline: 1rem; } .contact-form__row { grid-template-columns: 1fr; gap: 0; } .contact-progress { width: 72px; height: 72px; } .contact-progress > span { font-size: 1.05rem; } }
+  @media (prefers-reduced-motion: reduce) { .contact-progress__fill { transition: none; } }
+</style>

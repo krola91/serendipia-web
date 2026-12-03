@@ -4,6 +4,7 @@ import InternalNavbar from "../components/common/InternalNavbar.astro";
 import Footer from "../components/common/footer.astro";
 import MobileTabMenu from "../components/common/MobileTabMenu.astro";
 import LeadPopup from "../components/common/LeadPopup.astro";
+import WhatsAppButton from "../components/common/WhatsAppButton.astro";
 import "../styles/style.css";
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
   description?: string;
   heroControlled?: boolean;
   navigation?: "home" | "internal";
+  noindex?: boolean;
 }
 
 const {
@@ -19,7 +21,12 @@ const {
     "Agencia de marketing digital enfocada en resultados, SEO, publicidad y diseño web.",
   heroControlled = false,
   navigation = "home",
+  noindex = false,
 } = Astro.props;
+const pathname = Astro.url.pathname.replace(/\/$/, "");
+const mobileCurrentPage = navigation === "internal"
+  ? pathname === "/publicidad-digital" ? "publicidad-digital" : pathname === "/contacto" ? "contacto" : "internal"
+  : "home";
 ---
 
 <!doctype html>
@@ -28,6 +35,7 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
     <meta name="generator" content={Astro.generator} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -35,7 +43,7 @@ const {
       href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&family=Poppins:wght@300;500;600;900&display=swap"
       rel="stylesheet"
     />
-    <link rel="icon" type="image/png" href="/favicon-serendipia.png" />
+    <link rel="icon" type="image/webp" href="/favicon-serendipia.webp" />
     <title>{title}</title>
   </head>
   <body
@@ -46,7 +54,8 @@ const {
       <slot />
     </main>
     <Footer />
-    <MobileTabMenu currentPage={navigation === "internal" ? (Astro.url.pathname.replace(/\/$/, "") === "/publicidad-digital" ? "publicidad-digital" : "internal") : "home"} />
+    <MobileTabMenu currentPage={mobileCurrentPage} />
+    <WhatsAppButton />
     <LeadPopup />
 
     <script>
@@ -147,13 +156,19 @@ const {
                 if (mobile.matches) {
                   card.setAttribute("aria-hidden", String(!active));
                   card.inert = !active;
-                  if (card.matches("[data-service-card]")) card.tabIndex = active ? 0 : -1;
+                  if (card.matches("[data-service-card]")) {
+                    card.tabIndex = active ? 0 : -1;
+                    const link = card.querySelector<HTMLAnchorElement>("a.service-card__link");
+                    if (link) link.tabIndex = active ? 0 : -1;
+                  }
                 } else {
                   card.inert = false;
                   if (card.matches("[data-service-card]")) {
                     const visible = card.dataset.visible === "true";
                     card.setAttribute("aria-hidden", String(!visible));
                     card.tabIndex = visible ? 0 : -1;
+                    const link = card.querySelector<HTMLAnchorElement>("a.service-card__link");
+                    if (link) link.tabIndex = visible ? 0 : -1;
                   } else {
                     card.removeAttribute("aria-hidden");
                   }

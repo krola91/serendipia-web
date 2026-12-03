@@ -1,0 +1,28 @@
+---
+interface Props {
+  sections: { heading: string; body: string }[];
+}
+
+const { sections } = Astro.props;
+---
+
+<section class="legal-content" aria-label="Contenido legal de ejemplo">
+  <div class="legal-content__inner">
+    <p class="legal-content__notice">Este contenido es un ejemplo y debe revisarse y adaptarse antes de su publicación.</p>
+    {sections.map((section) => (
+      <section class="legal-content__section">
+        <h3>{section.heading}</h3>
+        <p>{section.body}</p>
+      </section>
+    ))}
+  </div>
+</section>
+
+<style>
+  .legal-content { padding: clamp(3rem, 6vw, 5rem) 1.25rem clamp(5rem, 8vw, 7rem); background: #fff; }
+  .legal-content__inner { max-width: 760px; margin-inline: auto; }
+  .legal-content__notice { margin: 0 0 2.5rem; color: #636776; font-size: .95rem; line-height: 1.7; }
+  .legal-content__section + .legal-content__section { margin-top: 2rem; }
+  .legal-content h3 { margin: 0 0 .6rem; color: #191236; font-size: 1.15rem; font-weight: 700; }
+  .legal-content__section p { margin: 0; color: #636776; font-family: var(--font-display); font-size: 1rem; line-height: 1.8; }
+</style>

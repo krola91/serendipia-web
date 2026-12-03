@@ -2,7 +2,7 @@
 const brands = Array.from({ length: 12 }, (_, index) => ({
   id: index + 1,
   name: `Marca ${index + 1}`,
-  src: "/sources/images.png",
+  src: "/sources/images.webp",
 }));
 ---
 
@@ -58,7 +58,7 @@ const brands = Array.from({ length: 12 }, (_, index) => ({
               <div class="brand-tile"><img
                 class="brand-logo"
                 src={brand.src}
-                alt=""
+                alt={brand.name}
                 width="738"
                 height="306"
                 decoding="async"

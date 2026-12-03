@@ -1,0 +1,220 @@
+---
+const team = [
+  {
+    name: "Romi Tomas",
+    role: "CEO · CTO",
+    description: "Especialista en SEO, desarrollador de negocios y entusiasta de la innovación. Cuenta con experiencia en creación de empresas en el mercado europeo en países como Rumania, Holanda y España.",
+    linkedin: "https://www.linkedin.com/in/romitomas/",
+    x: "84%", y: "16%", spriteX: "100%", spriteY: "100%", ceo: true, right: true, originalSprite: true,
+  },
+  {
+    name: "Joselyn Sánchez",
+    role: "Project Manager",
+    description: "Project Manager, Periodista, Scrum Máster certificada. Trabaja en la dirección del equipo desde la planificación, diseño, ejecución y cierre de los proyectos de nuestros clientes para garantizar el éxito de sus planes.",
+    linkedin: "https://www.linkedin.com/in/joselyndsanchez/",
+    x: "44%", y: "34%", spriteX: "0%", spriteY: "0%",
+  },
+  {
+    name: "Francisco Pincay",
+    role: "Especialista SEM",
+    description: "Especialista en plataformas publicitarias con enfoque en publicidad SEM. Trabaja desde la redacción creativa, hasta la planificación y creación de la estrategia de medios, y ha creado campañas con diferentes enfoques del embudo.",
+    linkedin: "https://www.linkedin.com/in/francisco-pincay/",
+    x: "64%", y: "40%", spriteX: "33.333%", spriteY: "0%", originalSprite: true,
+  },
+  {
+    name: "Carolina Vallejo",
+    role: "Desarrolladora Full Stack",
+    description: "Desarrolladora senior Full Stack Javascript con sólidos conocimientos en la creación de sitios web responsive, IA y ciberseguridad.",
+    linkedin: "https://www.linkedin.com/in/carolina-v-b9226469/",
+    x: "30%", y: "50%", spriteX: "0%", spriteY: "100%",
+  },
+  {
+    name: "Elizabeth Quinga",
+    role: "Periodista · Contenidos",
+    description: "Periodista con experiencia en marketing y comunicación digital. Desarrolla textos e ideas creativas que hacen que tu empresa se conecte con su público objetivo, a través de mensajes persuasivos que generan emociones en la audiencia.",
+    linkedin: "https://www.linkedin.com/in/elizabeth-quinga/",
+    x: "50%", y: "57%", spriteX: "66.667%", spriteY: "100%",
+  },
+  {
+    name: "Ana Coronel",
+    role: "Diseñadora gráfica",
+    description: "Diseñadora Gráfica especializada en identidad de marca. Elabora contenido visual estratégico y atractivo para campañas de marketing y redes sociales, contribuyendo a que las marcas conecten de manera efectiva con su audiencia.",
+    linkedin: "https://www.linkedin.com/in/ana-coronel-c/",
+    x: "26%", y: "68%", spriteX: "100%", spriteY: "0%",
+  },
+  {
+    name: "Adriana Gilces",
+    role: "Diseñadora gráfica",
+    description: "Diseñadora Gráfica con especialidad en la Identidad de marca y creación de Branding para trasmitir a través del diseño en el mundo del Marketing Digital. Trabaja en la creación de piezas gráficas para campañas y redes sociales.",
+    linkedin: "https://www.linkedin.com/in/adriana-gilces/",
+    x: "57%", y: "72%", spriteX: "33.333%", spriteY: "100%",
+  },
+  {
+    name: "Zulay Julieth Hurtado",
+    role: "Analista de datos",
+    description: "Analista de datos enfocada en convertir problemas en oportunidades de negocios mediante el análisis y comunicación de insights clave para la optimización de estrategias y toma decisiones acertadas basadas en datos.",
+    linkedin: "https://www.linkedin.com/in/zulaydatajulieth-hurtado-saavedra-83641422b/",
+    x: "79%", y: "55%", spriteX: "66.667%", spriteY: "0%", laptop: true, right: true,
+  },
+];
+---
+
+<section class="team-section" aria-labelledby="team-title" data-team-office>
+  <div class="team-section__inner">
+    <h2 id="team-title" class="team-section__title">Los responsables de que <span class="home-highlight">todo suceda</span></h2>
+    <p class="team-section__hint">Selecciona un nombre para conocer al equipo.</p>
+
+    <div class="team-office">
+      <img class="team-office__scene" src="/sources/oficina-equipo-pixel.webp" alt="Oficina de Serendipia ilustrada en píxeles" width="1536" height="1024" loading="lazy" decoding="async" />
+
+      <svg class="team-office__symbols" aria-hidden="true" focusable="false">
+        <symbol id="team-pixel-desk" viewBox="0 0 100 72">
+          <g shape-rendering="crispEdges">
+            <path d="M10 39h80v8H10zM14 47h7v20h-7zM79 47h7v20h-7z" fill="#58447e" />
+            <path d="M13 34h74v7H13z" fill="#f7f4fc" /><path d="M13 41h74v4H13z" fill="#ab98ce" />
+            <path d="M32 6h38v25H32z" fill="#46306e" /><path d="M36 10h30v17H36z" fill="#a6d7ef" />
+            <path d="M39 24 55 10h5L44 24z" fill="#d5f0fa" /><path d="M48 31h7v4h-7zM43 34h17v2H43z" fill="#665183" />
+            <path d="M45 39h20v2H45z" fill="#5b4b78" /><path d="M20 29h7v5h-7z" fill="#f5b93f" />
+          </g>
+        </symbol>
+      </svg>
+
+      <div class="team-office__people">
+        {team.map((person, index) => (
+          <div
+            class:list={["team-person", { "team-person--ceo": person.ceo, "team-person--right": person.right, "team-person--laptop": person.laptop, "team-person--original-sprite": person.originalSprite }]}
+            style={`--person-x:${person.x}; --person-y:${person.y}; --sprite-x:${person.spriteX}; --sprite-y:${person.spriteY}; --person-index:${index};`}
+          >
+            <svg class="team-person__desk" viewBox="0 0 100 72" aria-hidden="true"><use href="#team-pixel-desk" /></svg>
+            <span class="team-person__sprite" aria-hidden="true"></span>
+            {person.laptop && <span class="team-person__laptop" aria-hidden="true"></span>}
+
+            <details class="team-person__badge">
+              <summary>
+                <span class="team-person__name"><strong>{person.name}</strong><small>{person.role}</small></span>
+                <span class="team-person__plus" aria-hidden="true">+</span>
+              </summary>
+              <div class="team-person__profile">
+                <p>{person.description}</p>
+                <a href={person.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`LinkedIn de ${person.name}, abre en otra pestaña`}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 2h18v20H3z" fill="currentColor" /><path d="M6 9h3v10H6zM6 5h3v3H6zM11 9h3v1h1V9h3v1h1v9h-3v-7h-2v7h-3z" fill="#fff" /></svg>
+                  <span>Ver LinkedIn</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </details>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const initializeTeamOffice = () => {
+    document.querySelectorAll<HTMLElement>("[data-team-office]").forEach((office) => {
+      if (office.dataset.teamReady) return;
+      office.dataset.teamReady = "true";
+      const badges = Array.from(office.querySelectorAll<HTMLDetailsElement>(".team-person__badge"));
+
+      badges.forEach((badge) => {
+        badge.addEventListener("toggle", () => {
+          badge.closest(".team-person")?.classList.toggle("team-person--open", badge.open);
+          if (badge.open) badges.forEach((other) => { if (other !== badge) other.open = false; });
+        });
+      });
+
+      document.addEventListener("pointerdown", (event) => {
+        if (event.target instanceof Element && event.target.closest(".team-person__badge")) return;
+        badges.forEach((badge) => { badge.open = false; });
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        const open = badges.find((badge) => badge.open);
+        if (!open) return;
+        open.open = false;
+        open.querySelector<HTMLElement>("summary")?.focus();
+      });
+    });
+  };
+
+  initializeTeamOffice();
+  document.addEventListener("astro:page-load", initializeTeamOffice);
+</script>
+
+<style>
+  .team-section { position: relative; padding: clamp(4rem, 6vw, 6rem) clamp(1.25rem, 4vw, 4rem) clamp(4.5rem, 7vw, 6.5rem); background: #fff; color: #111a30; }
+  .team-section__inner { max-width: 1200px; margin-inline: auto; }
+  .team-section__title { margin: 0; text-align: center; font-size: clamp(2rem, 3.4vw, 3.15rem); font-weight: 700; line-height: 1.3; letter-spacing: -.04em; }
+  .team-section__hint { margin: 1.1rem 0 0; color: #686181; font-family: var(--font-display); font-size: clamp(.85rem, 1vw, 1rem); text-align: center; }
+  .team-office { position: relative; isolation: isolate; width: min(100%, 1040px); margin: clamp(2rem, 4vw, 3.5rem) auto 0; }
+  .team-office__scene { display: block; width: 100%; height: auto; }
+  .team-office__symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .team-office__people { position: absolute; inset: 0; }
+  .team-person { position: absolute; left: var(--person-x); top: var(--person-y); width: clamp(54px, 7.5vw, 86px); aspect-ratio: 1; transform: translateX(-50%); }
+  .team-person--open { z-index: 20; }
+  .team-person:has(.team-person__badge[open]) { z-index: 20; }
+  .team-person__desk { display: none; }
+  .team-person__sprite, .team-person__sprite::after { position: absolute; inset: 0; display: block; background-image: url("/sources/equipo-pixel-cabello-oscuro.webp"); background-repeat: no-repeat; background-size: 400% 200%; background-position: var(--sprite-x) var(--sprite-y); image-rendering: pixelated; }
+  .team-person--original-sprite .team-person__sprite, .team-person--original-sprite .team-person__sprite::after { background-image: url("/sources/equipo-pixel-sprites.webp"); }
+  .team-person__sprite { z-index: 2; transform: scaleX(-1); transform-origin: 50% 85%; }
+  .team-person__sprite::after { content: ""; clip-path: polygon(57% 37%, 88% 37%, 88% 63%, 57% 63%); }
+  .team-person--ceo .team-person__sprite::after { clip-path: polygon(61% 14%, 91% 14%, 91% 48%, 61% 48%); }
+  .team-person__laptop { position: absolute; z-index: 3; top: 42%; left: -12%; width: 31%; height: 23%; border: 3px solid #49346e; background: #a5d8ec; transform: skewY(-5deg); }
+  .team-person__laptop::after { position: absolute; right: -5px; bottom: -6px; left: -5px; height: 3px; background: #49346e; content: ""; }
+  .team-person__badge { position: absolute; z-index: 4; bottom: calc(100% + 15px); left: 50%; width: clamp(118px, 12vw, 150px); transform: translateX(-50%); }
+  .team-person__badge::after { position: absolute; z-index: -1; top: 100%; left: calc(50% - 1px); width: 2px; height: 16px; background: #987cc0; content: ""; pointer-events: none; }
+  .team-person__badge summary { display: flex; min-width: 0; align-items: center; gap: 6px; padding: 7px 8px; border: 1px solid #d8cceb; border-radius: 9px; background: rgb(255 255 255 / 96%); box-shadow: 0 3px 0 rgb(93 63 143 / 14%), 0 7px 15px rgb(65 38 112 / 12%); list-style: none; cursor: pointer; }
+  .team-person__badge summary::-webkit-details-marker { display: none; }
+  .team-person__badge summary:hover { border-color: #9d79cd; }
+  .team-person__badge summary:focus-visible, .team-person__profile a:focus-visible { outline: 3px solid #8f68d0; outline-offset: 3px; }
+  .team-person__name { min-width: 0; flex: 1; }
+  .team-person__name strong, .team-person__name small { display: block; overflow-wrap: anywhere; }
+  .team-person__name strong { color: #241b41; font-size: .7rem; font-weight: 700; line-height: 1.2; }
+  .team-person__name small { margin-top: 3px; color: #766990; font-family: var(--font-display); font-size: .6rem; font-weight: 500; line-height: 1.25; }
+  .team-person__plus { display: grid; width: 19px; height: 19px; flex: none; place-items: center; border-radius: 5px; background: #f0e9f9; color: #563a87; font-size: .9rem; line-height: 1; }
+  .team-person__badge[open] .team-person__plus { background: #f5b93f; transform: rotate(45deg); }
+  .team-person__profile { position: absolute; top: calc(100% - 1px); left: 50%; width: min(290px, calc(100vw - 3.5rem)); padding: 15px; transform: translateX(-50%); border: 1px solid #d8cceb; border-radius: 11px; background: #fff; box-shadow: 0 15px 32px rgb(45 27 82 / 22%); }
+  .team-person--right .team-person__profile { right: 0; left: auto; transform: none; }
+  .team-person__profile p { margin: 0; color: #3c3c50; font-family: var(--font-display); font-size: .76rem; line-height: 1.6; overflow-wrap: anywhere; }
+  .team-person__profile a { display: inline-flex; align-items: center; gap: 8px; margin-top: 13px; color: #503aa8; font-size: .75rem; font-weight: 700; text-decoration: none; }
+  .team-person__profile a:hover { color: #2c1c66; }
+  .team-person__profile svg { width: 20px; height: 20px; flex: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .team-person__sprite { animation: team-work 2s steps(2, end) calc(var(--person-index) * -.23s) infinite; }
+    .team-person__sprite::after { animation: team-type .7s steps(2, end) calc(var(--person-index) * -.11s) infinite; }
+    .team-person--ceo .team-person__sprite { animation: team-call 3s steps(2, end) infinite; }
+    .team-person--ceo .team-person__sprite::after { animation: team-phone 2.5s steps(2, end) infinite; }
+  }
+  @keyframes team-work { 0%, 100% { transform: scaleX(-1) rotate(0); } 50% { transform: scaleX(-1) rotate(.8deg) translateY(-1px); } }
+  @keyframes team-type { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2px); } }
+  @keyframes team-call { 0%, 100% { transform: scaleX(-1) rotate(0); } 50% { transform: scaleX(-1) rotate(-1.5deg); } }
+  @keyframes team-phone { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-1px, 1px); } }
+
+  @media (max-width: 760px) {
+    .team-section { padding-inline: 1rem; }
+    .team-office { max-width: 540px; margin-top: 2rem; border: 4px solid #b9a9d5; border-top-width: 10px; border-radius: 12px; background-color: #f1eafa; background-image: linear-gradient(90deg, rgb(119 92 164 / 10%) 1px, transparent 1px), linear-gradient(rgb(119 92 164 / 10%) 1px, transparent 1px); background-size: 26px 26px; box-shadow: 0 12px 24px rgb(69 47 113 / 12%); }
+    .team-office__scene { display: none; }
+    .team-office__people { position: relative; inset: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; padding: 18px 10px 14px; }
+    .team-person { position: relative; inset: auto; width: 100%; height: 190px; aspect-ratio: auto; transform: none; }
+    .team-person--ceo::before { position: absolute; z-index: 0; inset: 3px 2px; border: 2px solid #a99ac9; background: rgb(218 230 250 / 45%); box-shadow: inset 0 0 0 4px rgb(255 255 255 / 40%); content: ""; }
+    .team-person__desk { position: absolute; z-index: 1; bottom: 11px; left: 2px; display: block; width: min(74%, 96px); height: auto; }
+    .team-person__sprite { inset: auto 2px 8px auto; width: min(70%, 90px); aspect-ratio: 1; }
+    .team-person__laptop { display: none; }
+    .team-person__badge { top: 7px; bottom: auto; width: min(100%, 150px); }
+    .team-person__badge::after { height: 23px; }
+    .team-person:nth-child(odd) .team-person__profile { right: auto; left: 0; transform: none; }
+    .team-person:nth-child(even) .team-person__profile { right: 0; left: auto; transform: none; }
+    .team-person:nth-last-child(-n + 2) .team-person__profile { top: auto; bottom: calc(100% - 1px); }
+  }
+
+  @media (max-width: 380px) {
+    .team-office__people { gap: 4px; padding-inline: 7px; }
+    .team-person { height: 180px; }
+    .team-person__badge summary { gap: 4px; padding: 6px; }
+    .team-person__name strong { font-size: .66rem; }
+    .team-person__name small { font-size: .58rem; }
+    .team-person__plus { width: 17px; height: 17px; }
+  }
+</style>

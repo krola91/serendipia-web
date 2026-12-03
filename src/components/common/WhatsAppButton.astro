@@ -1,0 +1,14 @@
+---
+import { whatsappUrl } from "../../data/contact";
+---
+
+<a class="whatsapp-float" href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp, abre en otra pestaña">
+  <img src="/sources/whatsapp-logo.webp" alt="Logo de WhatsApp" width="128" height="128" aria-hidden="true" />
+</a>
+
+<style>
+  .whatsapp-float { position: fixed; z-index: 90; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); display: block; width: 128px; height: 128px; padding: 0; border: 0; background: none; }
+  .whatsapp-float img { display: block; width: 100%; height: 100%; object-fit: contain; transform: scale(1.12); }
+  .whatsapp-float:focus-visible { outline: 3px solid #503aa8; outline-offset: 3px; }
+  @media (max-width: 767px) { .whatsapp-float { right: max(16px, env(safe-area-inset-right)); bottom: calc(100px + env(safe-area-inset-bottom, 0px)); } }
+</style>

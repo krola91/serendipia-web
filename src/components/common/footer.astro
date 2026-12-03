@@ -1,13 +1,20 @@
 ---
-const importantLinks = [
-  { label: "Publicidad Digital", href: "/publicidad-digital" },
-  { label: "Diseño web", href: "/diseno-web" },
-  { label: "Marketing de Contenidos", href: "/marketing-de-contenidos" },
-  { label: "Estudio de mercado", href: "/estudio-de-mercado" },
-  { label: "Posicionamiento SEO", href: "/posicionamiento-seo" },
-  { label: "Tienda en línea", href: "/tienda-en-linea" },
-  { label: "Growth Hacking", href: "/growth-hacking" },
-  { label: "Política de Privacidad" },
+const footerNavs = [
+  { title: "Servicios", links: [
+    { label: "Publicidad Digital", href: "/publicidad-digital" },
+    { label: "Diseño web", href: "/diseno-web" },
+    { label: "Marketing de Contenidos", href: "/marketing-de-contenidos" },
+    { label: "Estudio de mercado", href: "/estudio-de-mercado" },
+    { label: "Posicionamiento SEO", href: "/posicionamiento-seo" },
+    { label: "Tienda en línea", href: "/tienda-en-linea" },
+    { label: "Growth Hacking", href: "/growth-hacking" },
+  ] },
+  { title: "Links importantes", links: [
+    { label: "Contacto", href: "/contacto" },
+    { label: "Términos y condiciones", href: "/terminos-y-condiciones" },
+    { label: "Política de cookies", href: "/politica-de-cookies" },
+    { label: "Política de privacidad", href: "/politica-de-privacidad" },
+  ] },
 ];
 ---
 
@@ -20,7 +27,7 @@ const importantLinks = [
   <div
     class="relative mx-auto max-w-[1440px] p-5 text-white sm:p-6 lg:p-8"
   >
-    <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.15fr_1fr_1fr_0.85fr] lg:gap-10">
+    <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.05fr)_minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,0.8fr)] lg:gap-7 xl:gap-10">
       <div>
         <a
           href="/"
@@ -42,27 +49,16 @@ const importantLinks = [
         </p>
       </div>
 
-      <nav aria-label="Links importantes del pie de página">
-        <h3 class="text-sm font-bold tracking-[0.02em] text-white">Links importantes</h3>
-        <ul class="mt-4 space-y-2.5" role="list">
-          {
-            importantLinks.map((link) => (
-              <li>
-                {link.href ? (
-                  <a
-                    href={link.href}
-                    class="text-sm font-normal text-white transition-opacity duration-300 hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                  >
-                    {link.label}
-                  </a>
-                ) : (
-                  <span class="text-sm font-normal text-white">{link.label}</span>
-                )}
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
+      {footerNavs.map((group) => (
+        <nav aria-label={`${group.title} del pie de página`}>
+          <h3 class="text-sm font-bold tracking-[0.02em] text-white">{group.title}</h3>
+          <ul class="mt-4 space-y-2.5" role="list">
+            {group.links.map((link) => (
+              <li><a href={link.href} class="text-sm font-normal text-white transition-opacity duration-300 hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{link.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      ))}
 
       <div>
         <h3 class="text-sm font-bold tracking-[0.02em] text-white">Contacto</h3>

@@ -1,0 +1,16 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHero from "../components/common/PageHero.astro";
+import LegalContent from "../components/common/LegalContent.astro";
+
+const sections = [
+  { heading: "¿Qué son las cookies?", body: "Las cookies son pequeños archivos que un sitio web puede guardar en el dispositivo para recordar información de navegación." },
+  { heading: "Cookies utilizadas", body: "En esta sección de ejemplo se indicarán las cookies utilizadas, su finalidad, duración y los proveedores correspondientes." },
+  { heading: "Administrar las preferencias", body: "Aquí se explicará cómo aceptar, rechazar o modificar las preferencias de cookies cuando corresponda." },
+];
+---
+
+<Layout navigation="internal" title="Política de cookies - Serendipia" description="Información de ejemplo sobre la política de cookies de Serendipia.">
+  <PageHero title="Política de cookies" />
+  <LegalContent {sections} />
+</Layout>

@@ -1,0 +1,16 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHero from "../components/common/PageHero.astro";
+import LegalContent from "../components/common/LegalContent.astro";
+
+const sections = [
+  { heading: "Responsable y contacto", body: "Este apartado de ejemplo identificará a la persona u organización responsable del tratamiento de los datos y sus canales de contacto." },
+  { heading: "Información y finalidad", body: "Aquí se describirán los datos tratados, las finalidades, la base aplicable y los plazos de conservación correspondientes." },
+  { heading: "Derechos y solicitudes", body: "En esta sección se explicarán los derechos de las personas y el procedimiento para presentar una solicitud sobre sus datos." },
+];
+---
+
+<Layout navigation="internal" title="Política de privacidad - Serendipia" description="Información de ejemplo sobre la política de privacidad de Serendipia.">
+  <PageHero title="Política de privacidad" />
+  <LegalContent {sections} />
+</Layout>

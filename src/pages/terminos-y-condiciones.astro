@@ -1,0 +1,16 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHero from "../components/common/PageHero.astro";
+import LegalContent from "../components/common/LegalContent.astro";
+
+const sections = [
+  { heading: "Uso del sitio", body: "Este apartado de ejemplo describe las condiciones que se aplicarán al navegar por el sitio y utilizar sus contenidos." },
+  { heading: "Servicios y contenidos", body: "Aquí se detallarán las condiciones de los servicios, el uso de los contenidos y los derechos correspondientes." },
+  { heading: "Contacto", body: "Este apartado podrá incluir los datos y el procedimiento para consultar las condiciones de uso." },
+];
+---
+
+<Layout navigation="internal" title="Términos y condiciones - Serendipia" description="Consulta los términos y condiciones de uso del sitio de Serendipia.">
+  <PageHero title="Términos y condiciones" />
+  <LegalContent {sections} />
+</Layout>
