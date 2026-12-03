@@ -28,7 +28,9 @@ const {
 const pathname = Astro.url.pathname.replace(/\/$/, "");
 const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
 const socialImage = await getImage({ src: socialFavicon, format: "png" });
-const socialImageUrl = new URL(socialImage.src, Astro.site ?? Astro.url.origin);
+// La imagen debe salir del despliegue de Vercel aunque el dominio canónico sea otro.
+const socialImageOrigin = process.env.SOCIAL_IMAGE_ORIGIN || "https://serendipia-web-two.vercel.app";
+const socialImageUrl = new URL(socialImage.src, socialImageOrigin);
 const mobileCurrentPage = navigation === "internal"
   ? pathname === "/publicidad-digital" ? "publicidad-digital" : pathname === "/contacto" ? "contacto" : "internal"
   : "home";
