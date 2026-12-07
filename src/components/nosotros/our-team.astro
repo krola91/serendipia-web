@@ -25,7 +25,7 @@ const team = [
     name: "Carolina Vallejo",
     role: "Desarrolladora Full Stack",
     description: "Desarrolladora senior Full Stack Javascript con sólidos conocimientos en la creación de sitios web responsive, IA y ciberseguridad.",
-    linkedin: "https://www.linkedin.com/in/carolina-v-b9226469/",
+    portfolio: "https://portfolio-krola.vercel.app/",
     x: "30%", y: "50%", spriteX: "0%", spriteY: "100%",
   },
   {
@@ -96,9 +96,9 @@ const team = [
               </summary>
               <div class="team-person__profile">
                 <p>{person.description}</p>
-                <a href={person.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`LinkedIn de ${person.name}, abre en otra pestaña`}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 2h18v20H3z" fill="currentColor" /><path d="M6 9h3v10H6zM6 5h3v3H6zM11 9h3v1h1V9h3v1h1v9h-3v-7h-2v7h-3z" fill="#fff" /></svg>
-                  <span>Ver LinkedIn</span>
+                <a href={person.portfolio ?? person.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${person.portfolio ? "Portfolio" : "LinkedIn"} de ${person.name}, abre en otra pestaña`}>
+                  {!person.portfolio && <svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 2h18v20H3z" fill="currentColor" /><path d="M6 9h3v10H6zM6 5h3v3H6zM11 9h3v1h1V9h3v1h1v9h-3v-7h-2v7h-3z" fill="#fff" /></svg>}
+                  <span>{person.portfolio ? "Ver portfolio" : "Ver LinkedIn"}</span>
                   <span aria-hidden="true">↗</span>
                 </a>
               </div>
