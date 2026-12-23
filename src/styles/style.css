@@ -98,7 +98,7 @@
   --hero-gutter: clamp(1.75rem, 3.75vw, 4.5rem);
   --hero-title-size: min(6.75vw, 14svh);
   --letter-glass: linear-gradient(165deg, rgb(255 255 255 / 58%) 15%, rgb(255 255 255 / 24%) 55%, rgb(255 255 255 / 40%) 90%);
-  --letter-glass-edge: drop-shadow(0 -1px 0 rgb(255 255 255 / 40%)) drop-shadow(0 3px 3px rgb(5 8 20 / 60%)) drop-shadow(0 6px 12px rgb(5 8 20 / 55%));
+  --letter-glass-edge: drop-shadow(0 4px 4px rgb(5 8 20 / 50%)) drop-shadow(0 8px 12px rgb(5 8 20 / 40%));
   position: absolute;
   inset: 20px;
   z-index: 10;
@@ -134,7 +134,6 @@
   line-height: 1.04;
   letter-spacing: -0.04em;
   white-space: nowrap;
-  transform-origin: var(--glass-size) 50%;
 }
 
 .hero-title__half {
@@ -193,18 +192,101 @@
 }
 
 /* Letras de cristal: relleno translúcido, canto superior iluminado y sombra suave. */
-.hero-title__half--first {
-  filter: var(--letter-glass-edge);
-}
-
 .hero-title:not(.site-title-ready) .hero-title__half--first {
   color: rgb(255 255 255 / 70%);
+  filter: var(--letter-top-light) var(--letter-glass-edge);
 }
 
-.hero-title__half--first .site-title-letter {
+/* Letras imantadas (title-magnet.ts): --lift va de 0 en reposo a 1 junto al cursor. */
+.hero-title {
+  --electric: 30 102 255;
+  user-select: none;
+}
+
+.hero-title .site-title-letter {
+  --letter-shadow: drop-shadow(0 calc(var(--lift, 0) * 20px) calc(var(--lift, 0) * 14px) rgb(5 8 20 / calc(var(--lift, 0) * 0.7)));
+  --letter-tint: linear-gradient(rgb(var(--electric) / calc(var(--lift, 0) * 0.85)) 0 0);
+  will-change: transform;
+}
+
+.hero-title .site-title-letter.is-lifted {
+  z-index: 1;
+}
+
+.hero-ink {
+  display: inline-block;
+}
+
+.is-lifted > .hero-ink {
+  color: color-mix(in srgb, rgb(var(--electric)) calc(var(--lift) * 100%), #fff);
+  filter: var(--letter-shadow);
+}
+
+.hero-magnet {
+  position: absolute;
+  z-index: 11;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms ease;
+}
+
+.hero-magnet.is-active {
+  opacity: 1;
+}
+
+.hero-magnet__rings {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  scale: 0.6;
+  translate: -50% -50%;
+  transition: scale 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hero-magnet.is-active .hero-magnet__rings {
+  scale: 1;
+}
+
+.hero-magnet.is-repelling .hero-magnet__rings {
+  scale: 1.35;
+}
+
+.hero-magnet svg {
+  position: absolute;
+  inset: 0;
+  stroke: rgb(140 185 255 / 75%);
+  stroke-width: 1;
+  animation: hero-magnet-spin 14s linear infinite;
+  animation-play-state: paused;
+}
+
+.hero-magnet svg:nth-child(2) {
+  animation-duration: 9s;
+  animation-direction: reverse;
+}
+
+.hero-magnet svg:nth-child(3) {
+  stroke: rgb(140 185 255 / 40%);
+  animation-duration: 22s;
+}
+
+.hero-magnet.is-active svg {
+  animation-play-state: running;
+}
+
+@keyframes hero-magnet-spin {
+  to { rotate: 1turn; }
+}
+
+.hero-title__half--first .site-title-letter > .hero-ink {
   margin-bottom: -0.2em;
   padding-bottom: 0.2em;
-  background: var(--letter-glass);
+  background: var(--letter-tint), var(--letter-glass);
+  filter: var(--letter-top-light) var(--letter-glass-edge) var(--letter-shadow);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
@@ -239,32 +321,40 @@
 
   .hero-title__half {
     padding: 0;
-    filter: none;
     text-align: left;
   }
 
   .hero-title__half--second {
     margin-top: 0.3em;
-    filter: var(--letter-glass-edge);
   }
 
   .hero-title:not(.site-title-ready) .hero-title__half--first {
     color: inherit;
+    filter: none;
   }
 
   .hero-title:not(.site-title-ready) .hero-title__half--second {
     color: rgb(255 255 255 / 70%);
+    filter: var(--letter-top-light) var(--letter-glass-edge);
   }
 
-  .hero-title__half--first .site-title-letter {
+  .hero-title__half--first .site-title-letter > .hero-ink {
     background: none;
     color: inherit;
+    filter: none;
   }
 
-  .hero-title__half--second .site-title-letter {
+  .hero-title__half--first .site-title-letter.is-lifted > .hero-ink {
+    background: none;
+    color: color-mix(in srgb, rgb(var(--electric)) calc(var(--lift) * 100%), #fff);
+    filter: var(--letter-shadow);
+  }
+
+  .hero-title__half--second .site-title-letter > .hero-ink {
     margin-bottom: -0.2em;
     padding-bottom: 0.2em;
-    background: var(--letter-glass);
+    background: var(--letter-tint), var(--letter-glass);
+    filter: var(--letter-top-light) var(--letter-glass-edge) var(--letter-shadow);
     background-clip: text;
     -webkit-background-clip: text;
     color: transparent;

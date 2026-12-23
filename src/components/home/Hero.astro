@@ -29,7 +29,26 @@ import Navbar from "../common/Navbar.astro";
     <div class="hero-overlay pointer-events-none absolute inset-0" aria-hidden="true"></div>
   </div>
 
-  <div class="hero-content" data-hero-glass aria-hidden="true" inert>
+  <div class="hero-content" style="--letter-top-light: url(#letter-top-light)" data-hero-glass aria-hidden="true" inert>
+    <!-- Luz cenital del título: filo blanco solo en los cantos que miran hacia arriba, con su resplandor. -->
+    <svg class="pointer-events-none absolute" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="letter-top-light" x="-80%" y="-15%" width="260%" height="130%" color-interpolation-filters="sRGB">
+        <feComponentTransfer in="SourceAlpha" result="shape"><feFuncA type="linear" slope="5" /></feComponentTransfer>
+        <feOffset in="shape" dy="1" result="lowered" />
+        <feFlood flood-color="#ffffff" flood-opacity="0.75" />
+        <feComposite in2="shape" operator="in" />
+        <feComposite in2="lowered" operator="out" result="edge" />
+        <feGaussianBlur in="edge" stdDeviation="0.25" result="softEdge" />
+        <feGaussianBlur in="edge" stdDeviation="2.5" />
+        <feOffset dy="-1" />
+        <feComponentTransfer result="glow"><feFuncA type="linear" slope="0.8" /></feComponentTransfer>
+        <feMerge>
+          <feMergeNode in="glow" />
+          <feMergeNode in="SourceGraphic" />
+          <feMergeNode in="softEdge" />
+        </feMerge>
+      </filter>
+    </svg>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-glass" aria-hidden="true">
       <div class="hero-glow hero-glow-cyan pointer-events-none absolute top-[15%] -right-20 size-[250px] rounded-full bg-cyan-300/25 blur-[80px] max-md:size-[150px] max-md:blur-[50px]" data-hero-glow></div>
@@ -56,6 +75,15 @@ import Navbar from "../common/Navbar.astro";
     </div>
   </div>
 
+  <!-- Campo del imán: sigue al cursor cuando está cerca del título. -->
+  <div class="hero-magnet" data-hero-magnet aria-hidden="true">
+    <div class="hero-magnet__rings">
+      <svg viewBox="-100 -100 200 200" fill="none"><circle r="52" stroke-dasharray="5 7" /></svg>
+      <svg viewBox="-100 -100 200 200" fill="none"><circle r="74" stroke-dasharray="2 8" /></svg>
+      <svg viewBox="-100 -100 200 200" fill="none"><circle r="97" stroke-dasharray="12 10" /></svg>
+    </div>
+  </div>
+
   <div
     class="hero-scroll-hint pointer-events-none absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/80 px-3 py-2 text-[0.625rem] font-medium tracking-[0.16em] text-white max-sm:bottom-6 max-sm:text-[0.55rem]"
     data-hero-scroll-hint
@@ -77,6 +105,7 @@ import Navbar from "../common/Navbar.astro";
 <script>
   import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { createTitleMagnet } from "../../scripts/title-magnet";
 
   gsap.registerPlugin(ScrollTrigger);
   const instances = new Map<HTMLElement, () => void>();
@@ -101,12 +130,21 @@ import Navbar from "../common/Navbar.astro";
       let destroyed = false;
       let unlocked = false;
 
+      const title = hero.querySelector<HTMLElement>("#hero-title");
+      const rings = hero.querySelector<HTMLElement>("[data-hero-magnet]");
+      const magnet = title && rings && createTitleMagnet({
+        hero, title, rings, motion, signal,
+        isVisible: () => track.dataset.contentVisible === "true",
+      });
+
       const pause = () => video.pause();
       video.addEventListener("play", pause, { signal });
       pause();
 
       const setContentVisible = (visible: boolean) => {
+        const changed = track.dataset.contentVisible !== String(visible);
         track.dataset.contentVisible = String(visible);
+        if (changed) magnet?.refresh();
         if (navbar) navbar.dataset.heroContentVisible = String(visible);
         if (glass) {
           glass.inert = !visible;
@@ -142,7 +180,9 @@ import Navbar from "../common/Navbar.astro";
       const refresh = () => {
         cancelAnimationFrame(refreshFrame);
         refreshFrame = requestAnimationFrame(() => {
-          if (!destroyed && trigger) ScrollTrigger.refresh();
+          if (destroyed) return;
+          if (trigger) ScrollTrigger.refresh();
+          magnet?.refresh();
         });
       };
 
@@ -186,7 +226,8 @@ import Navbar from "../common/Navbar.astro";
       };
 
       const unlockVideo = () => {
-        if (unlocked || motion.matches) return;
+        // Con el contenido ya a la vista el video funciona: reproducirlo lo ocultaría un instante.
+        if (unlocked || motion.matches || track.dataset.contentVisible === "true") return;
         unlocked = true;
         // iOS needs a play/pause within the first user gesture to enable seeking.
         const playback = video.play();
@@ -213,13 +254,6 @@ import Navbar from "../common/Navbar.astro";
         ScrollTrigger.update();
       }, { signal });
 
-      // Inclinación 3D del título; el eje queda en el borde del cristal (transform-origin en CSS).
-      const title = hero.querySelector<HTMLElement>("#hero-title");
-      if (title) gsap.set(title, { transformPerspective: 1100 });
-      const tiltOptions = { duration: 0.7, ease: "power3.out" };
-      const tiltX = title && gsap.quickTo(title, "rotationX", tiltOptions);
-      const tiltY = title && gsap.quickTo(title, "rotationY", tiltOptions);
-
       const moveParallax = (event: MouseEvent) => {
         if (motion.matches || !window.matchMedia("(pointer: fine)").matches) return;
         const rect = hero.getBoundingClientRect();
@@ -230,13 +264,9 @@ import Navbar from "../common/Navbar.astro";
           const factor = (index + 1) * 15;
           glow.style.transform = `translate(${-x * factor}px, ${-y * factor}px)`;
         });
-        tiltX?.(-y * 20);
-        tiltY?.(x * 12);
       };
       const resetParallax = () => {
         glows.forEach((glow) => (glow.style.transform = ""));
-        tiltX?.(0);
-        tiltY?.(0);
       };
       hero.addEventListener("mousemove", moveParallax, { signal });
       hero.addEventListener("mouseleave", resetParallax, { signal });
@@ -259,10 +289,6 @@ import Navbar from "../common/Navbar.astro";
         animation?.kill();
         pause();
         resetParallax();
-        if (title) {
-          gsap.killTweensOf(title);
-          gsap.set(title, { clearProps: "transform" });
-        }
         setContentVisible(motion.matches);
         if (navbar) {
           navbar.removeAttribute("data-hero-content-visible");

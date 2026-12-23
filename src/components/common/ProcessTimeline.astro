@@ -119,9 +119,9 @@ const { steps, subtitle } = Astro.props;
   /* Un solo juego de colores para todos los pasos: los morados de la marca, con el ámbar como acento. */
   .process-step { --accent: #6d47c6; --dark: #402776; --panel: #f1edfb; --panel-border: #dcd1f5; position: relative; display: flex; min-width: 0; flex-direction: column; }
   .process-step:not(:last-child)::after { position: absolute; z-index: 1; top: 29px; left: calc(100% + var(--flow-gap) / 2 - 5px); width: 10px; height: 10px; transform: rotate(45deg); border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); content: ""; }
-  .process-step__marker { position: relative; z-index: 1; display: grid; width: 68px; height: 68px; flex: none; place-items: center; margin: 0 auto; border: 2px solid #ffd56b; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #ffe09e 0%, #f5b93f 68%); box-shadow: 0 0 0 7px rgb(245 185 63 / 22%), 0 0 26px 6px rgb(245 185 63 / 55%); color: var(--dark); font-size: 1.35rem; font-weight: 750; line-height: 1; }
+  .process-step__marker { position: relative; z-index: 1; display: grid; width: 68px; height: 68px; flex: none; place-items: center; margin: 0 auto; border: 2px solid #8f6be0; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #8460d8 0%, var(--accent) 68%); box-shadow: 0 0 0 7px rgb(109 71 198 / 14%), 0 0 16px 2px rgb(109 71 198 / 22%); color: #fff; font-size: 1.35rem; font-weight: 750; line-height: 1; }
   /* Resplandor que respira: solo se anima la opacidad. */
-  .process-step__marker::before { position: absolute; inset: -2px; border-radius: 50%; box-shadow: 0 0 44px 16px rgb(245 185 63 / 60%); animation: process-marker-glow 2.8s ease-in-out infinite alternate; pointer-events: none; content: ""; }
+  .process-step__marker::before { position: absolute; inset: -2px; border-radius: 50%; box-shadow: 0 0 26px 7px rgb(109 71 198 / 26%); animation: process-marker-glow 2.8s ease-in-out infinite alternate; pointer-events: none; content: ""; }
   @keyframes process-marker-glow { from { opacity: 0.15; } to { opacity: 1; } }
   .process-step__marker::after { position: absolute; top: calc(100% + 8px); left: calc(50% - 1px); width: 2px; height: 25px; background: var(--accent); content: ""; }
   .process-step__card { --rx: 0deg; --ry: 0deg; position: relative; display: flex; min-width: 0; flex: 1; margin-top: 33px; }
@@ -170,8 +170,8 @@ const { steps, subtitle } = Astro.props;
     .process-flow__steps::before { top: 25px; bottom: 25px; left: 24px; display: block; width: 2px; height: auto; background: #cbbcf0; }
     .process-step { display: grid; grid-template-columns: 50px minmax(0, 1fr); align-items: start; gap: 15px; }
     .process-step:nth-child(odd)::before, .process-step:not(:last-child)::after, .process-step__marker::after { display: none; }
-    .process-step__marker { width: 50px; height: 50px; margin: 0; box-shadow: 0 0 0 5px rgb(245 185 63 / 22%), 0 0 18px 4px rgb(245 185 63 / 55%); font-size: 1rem; }
-    .process-step__marker::before { box-shadow: 0 0 26px 9px rgb(245 185 63 / 60%); }
+    .process-step__marker { width: 50px; height: 50px; margin: 0; box-shadow: 0 0 0 5px rgb(109 71 198 / 14%), 0 0 12px 1px rgb(109 71 198 / 22%); font-size: 1rem; }
+    .process-step__marker::before { box-shadow: 0 0 18px 4px rgb(109 71 198 / 26%); }
     .process-step__card { margin-top: 0; }
     .process-step__surface { padding: 1rem; }
     .process-step h3 { font-size: 1.1rem; }
