@@ -29,53 +29,31 @@ import Navbar from "../common/Navbar.astro";
     <div class="hero-overlay pointer-events-none absolute inset-0" aria-hidden="true"></div>
   </div>
 
-  <div
-    class="hero-glass absolute inset-y-0 left-0 z-10 flex w-1/2 items-center px-[5%] pt-20 max-md:w-[70%] max-md:px-[8%] max-md:pt-[70px] max-sm:w-[85%] max-sm:px-[6%] max-sm:pt-[65px]"
-    data-hero-glass
-    aria-hidden="true"
-    inert
-  >
-    <div class="relative z-10 max-w-[520px]">
-      <div
-        class="animate-text-reveal mb-[36px] inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-display text-xs font-medium tracking-[0.01em] text-[#111827] [animation-delay:450ms] max-sm:px-3 max-sm:py-1.5 max-sm:text-[0.65rem]"
-      >
-        <span
-          class="size-2 shrink-0 animate-pulse rounded-full bg-[#b87cbd]"
-          aria-hidden="true"
-        ></span>
-        <span>METODOLOGÍA EUROPEA · RESULTADOS GARANTIZADOS</span>
-      </div>
-      <h1
-        id="hero-title"
-        class="animate-text-reveal mb-8 text-[clamp(2.8rem,5vw,4rem)] leading-[1.08] font-bold tracking-[-0.025em] max-md:text-[clamp(2.15rem,6.5vw,3rem)] max-sm:text-[2.1rem]"
-      >
-        Agencia de Marketing Digital y SEO:
-      </h1>
-      <h2
-        data-no-title-animation
-        class="mb-10 text-[clamp(1.4rem,2.4vw,1.8rem)] leading-[1.2] font-normal tracking-[-0.015em] text-white/95 max-md:text-[clamp(1.25rem,4.5vw,1.6rem)] max-sm:text-xl"
-      >
+  <div class="hero-content" data-hero-glass aria-hidden="true" inert>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-glass" aria-hidden="true">
+      <div class="hero-glow hero-glow-cyan pointer-events-none absolute top-[15%] -right-20 size-[250px] rounded-full bg-cyan-300/25 blur-[80px] max-md:size-[150px] max-md:blur-[50px]" data-hero-glow></div>
+      <div class="hero-glow hero-glow-magenta pointer-events-none absolute right-[-60px] bottom-[15%] size-[220px] rounded-full bg-fuchsia-500/20 blur-[80px] max-md:size-[150px] max-md:blur-[50px]" data-hero-glow></div>
+    </div>
+
+    <h1 id="hero-title" class="hero-title">
+      <span class="hero-title__half hero-title__half--first">Agencia de <br />Marketing</span>{" "}
+      <span class="hero-title__half hero-title__half--second">Digital y SEO:</span>
+    </h1>
+
+    <div class="hero-copy">
+      <h2 class="hero-copy__lead">
         <span class="home-highlight font-medium text-[#111827]">Escalamos las ventas</span> de tu empresa
       </h2>
-      <p
-        class="animate-text-reveal max-w-[440px] font-display text-[clamp(0.95rem,1.35vw,1.1rem)] leading-[1.65] font-light text-white/90 [animation-delay:900ms] [text-shadow:0_1px_10px_rgba(0,0,0,0.3)] max-md:text-[0.95rem] max-sm:text-sm"
-      >
+      <p class="hero-copy__text">
         Diseñamos estrategias 360° de posicionamiento, pauta y Growth Hacking para
         multiplicar tus leads y ROI.
       </p>
-
+      <div class="hero-badge">
+        <span class="size-2 shrink-0 animate-pulse rounded-full bg-[#b87cbd]" aria-hidden="true"></span>
+        <span>METODOLOGÍA EUROPEA · RESULTADOS GARANTIZADOS</span>
+      </div>
     </div>
-
-    <div
-      class="hero-glow hero-glow-cyan pointer-events-none absolute top-[15%] -right-20 z-0 size-[250px] rounded-full bg-cyan-300/25 blur-[80px] max-md:size-[150px] max-md:blur-[50px]"
-      aria-hidden="true"
-      data-hero-glow
-    ></div>
-    <div
-      class="hero-glow hero-glow-magenta pointer-events-none absolute right-[-60px] bottom-[15%] z-0 size-[220px] rounded-full bg-fuchsia-500/20 blur-[80px] max-md:size-[150px] max-md:blur-[50px]"
-      aria-hidden="true"
-      data-hero-glow
-    ></div>
   </div>
 
   <div
@@ -235,6 +213,13 @@ import Navbar from "../common/Navbar.astro";
         ScrollTrigger.update();
       }, { signal });
 
+      // Inclinación 3D del título; el eje queda en el borde del cristal (transform-origin en CSS).
+      const title = hero.querySelector<HTMLElement>("#hero-title");
+      if (title) gsap.set(title, { transformPerspective: 1100 });
+      const tiltOptions = { duration: 0.7, ease: "power3.out" };
+      const tiltX = title && gsap.quickTo(title, "rotationX", tiltOptions);
+      const tiltY = title && gsap.quickTo(title, "rotationY", tiltOptions);
+
       const moveParallax = (event: MouseEvent) => {
         if (motion.matches || !window.matchMedia("(pointer: fine)").matches) return;
         const rect = hero.getBoundingClientRect();
@@ -245,9 +230,13 @@ import Navbar from "../common/Navbar.astro";
           const factor = (index + 1) * 15;
           glow.style.transform = `translate(${-x * factor}px, ${-y * factor}px)`;
         });
+        tiltX?.(-y * 20);
+        tiltY?.(x * 12);
       };
       const resetParallax = () => {
         glows.forEach((glow) => (glow.style.transform = ""));
+        tiltX?.(0);
+        tiltY?.(0);
       };
       hero.addEventListener("mousemove", moveParallax, { signal });
       hero.addEventListener("mouseleave", resetParallax, { signal });
@@ -270,6 +259,10 @@ import Navbar from "../common/Navbar.astro";
         animation?.kill();
         pause();
         resetParallax();
+        if (title) {
+          gsap.killTweensOf(title);
+          gsap.set(title, { clearProps: "transform" });
+        }
         setContentVisible(motion.matches);
         if (navbar) {
           navbar.removeAttribute("data-hero-content-visible");

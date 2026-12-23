@@ -1,9 +1,12 @@
 ---
+import HeroAurora from "../common/HeroAurora.astro";
+import ArrowButton from "../common/ArrowButton.astro";
 const interests = ["Estrategia digital", "Redes sociales", "Publicidad", "Sitio web", "Automatización con IA"];
 ---
 
 <div class="contact-page" data-contact-page>
   <section class="contact-hero" aria-labelledby="service-page-title">
+    <HeroAurora />
     <div class="contact-hero__content">
       <span class="contact-hero__badge"><span aria-hidden="true"></span> Conversemos sobre tu proyecto</span>
       <h1 id="service-page-title">Contáctanos</h1>
@@ -51,7 +54,7 @@ const interests = ["Estrategia digital", "Redes sociales", "Publicidad", "Sitio 
           <textarea id="contact-message" placeholder="Queremos vender más en línea y no sabemos por dónde empezar." minlength="10" required data-contact-message></textarea>
         </div>
 
-        <button type="button" class="contact-form__send" data-contact-demo>Probar formulario <span aria-hidden="true">↗</span></button>
+        <ArrowButton tone="brand" data-contact-demo>Probar formulario</ArrowButton>
         <p class="contact-form__note">Formulario de ejemplo: no se envían datos.</p>
         <p class="contact-form__status" aria-live="polite" data-contact-status></p>
       </form>
@@ -160,11 +163,8 @@ const interests = ["Estrategia digital", "Redes sociales", "Publicidad", "Sitio 
     position: relative;
     overflow: hidden;
     padding: clamp(8.5rem, 11vw, 10rem) 1.25rem 3.5rem;
-    background:
-      radial-gradient(ellipse 35% 30% at 35% 18%, rgba(224, 151, 244, 0.70) 0%, rgba(234, 190, 239, 0.44) 38%, transparent 75%),
-      radial-gradient(ellipse 45% 40% at 68% 55%, rgba(177, 178, 255, 0.52) 0%, rgba(205, 204, 255, 0.28) 45%, transparent 78%),
-      radial-gradient(ellipse 34% 34% at 68% 82%, rgba(81, 68, 242, 0.90) 0%, rgba(105, 91, 247, 0.68) 32%, rgba(151, 143, 250, 0.38) 55%, transparent 78%),
-      #f8f9f7;
+    background: #f8f9f7;
+    isolation: isolate;
     text-align: center;
   }
   .contact-hero__content { position: relative; max-width: 780px; margin-inline: auto; }
@@ -198,9 +198,7 @@ const interests = ["Estrategia digital", "Redes sociales", "Publicidad", "Sitio 
   .contact-interests__chips input { position: absolute; width: 1px; height: 1px; opacity: 0; }
   .contact-interests__chips span { display: inline-flex; align-items: center; min-height: 38px; padding: 8px 12px; border: 1px solid #e5deed; border-radius: 999px; background: #faf9fc; color: #5f6270; font-size: .78rem; line-height: 1.3; cursor: pointer; }
   .contact-interests__chips input:checked + span { border-color: #503aa8; background: #503aa8; color: #fff; }
-  .contact-interests__chips input:focus-visible + span, .contact-form__send:focus-visible, .contact-info a:focus-visible, .contact-info button:focus-visible, .contact-social a:focus-visible { outline: 3px solid #9b73d2; outline-offset: 3px; }
-  .contact-form__send { display: inline-flex; min-height: 49px; align-items: center; justify-content: center; gap: 14px; padding: 12px 19px; border: 0; border-radius: 12px; background: #f5b93f; color: #161b2b; font-size: .9rem; font-weight: 700; cursor: pointer; }
-  .contact-form__send:hover { background: #ffc954; }
+  .contact-interests__chips input:focus-visible + span, .contact-info a:focus-visible, .contact-info button:focus-visible, .contact-social a:focus-visible { outline: 3px solid #9b73d2; outline-offset: 3px; }
   .contact-form__note { margin: .8rem 0 0; color: #858694; font-family: var(--font-display); font-size: .73rem; line-height: 1.5; }
   .contact-form__status { margin: .5rem 0 0; color: #503aa8; font-size: .8rem; line-height: 1.5; }
   .contact-form__status:empty { display: none; }

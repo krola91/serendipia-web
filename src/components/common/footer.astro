@@ -51,7 +51,7 @@ const footerNavs = [
 
       {footerNavs.map((group) => (
         <nav aria-label={`${group.title} del pie de página`}>
-          <h3 class="text-sm font-bold tracking-[0.02em] text-white">{group.title}</h3>
+          <h3 class="text-lg leading-snug font-bold tracking-[0.01em] text-[#f5b93f]">{group.title}</h3>
           <ul class="mt-4 space-y-2.5" role="list">
             {group.links.map((link) => (
               <li><a href={link.href} class="text-sm font-normal text-white transition-opacity duration-300 hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{link.label}</a></li>
@@ -61,7 +61,7 @@ const footerNavs = [
       ))}
 
       <div>
-        <h3 class="text-sm font-bold tracking-[0.02em] text-white">Contacto</h3>
+        <h3 class="text-lg leading-snug font-bold tracking-[0.01em] text-[#f5b93f]">Contacto</h3>
         <ul class="mt-4 space-y-3 text-sm font-normal text-white" role="list">
           <li class="flex items-start gap-3">
             <svg
@@ -115,7 +115,7 @@ const footerNavs = [
       </div>
 
       <div>
-        <h3 class="text-sm font-bold tracking-[0.02em] text-white">Síguenos</h3>
+        <h3 class="text-lg leading-snug font-bold tracking-[0.01em] text-[#f5b93f]">Síguenos</h3>
         <div class="mt-4 flex flex-wrap items-center gap-2.5" aria-label="Redes sociales">
           <a
             href="https://tiktok.com/@serendipia"
@@ -172,21 +172,29 @@ const footerNavs = [
       <p>Agencia de Marketing Digital Guayaquil, Ecuador</p>
       <p class="ml-auto text-right">© 2026 Todos los derechos reservados.</p>
     </div>
-    <div class="footer-wordmark" aria-hidden="true">SERENDIPIA</div>
+    <div class="footer-wordmark" aria-hidden="true"><span>INNOVANDO CADA DÍA.</span></div>
   </div>
 </footer>
 
 <style>
   .footer-wordmark {
+    container-type: inline-size;
     margin-top: clamp(1.5rem, 4vw, 3rem);
     color: #fff;
-    font-size: clamp(2.5rem, 12.2vw, 11.5rem);
     font-weight: 800;
     line-height: 0.9;
-    letter-spacing: -0.065em;
-    text-align: center;
+    text-align: left;
     white-space: nowrap;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 80%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 80%, transparent 100%);
+  }
+
+  /* Tamaño relativo al footer; el degradado sigue el ancho de la frase, sea cual sea. */
+  .footer-wordmark span {
+    display: block;
+    width: fit-content;
+    padding-top: 0.15em;
+    -webkit-mask-image: linear-gradient(90deg, #000 60%, rgb(0 0 0 / 12%) 100%);
+    mask-image: linear-gradient(90deg, #000 60%, rgb(0 0 0 / 12%) 100%);
+    font-size: 6.6cqw;
+    letter-spacing: -0.05em;
   }
 </style>

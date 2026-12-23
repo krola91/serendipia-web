@@ -1,0 +1,331 @@
+---
+interface Props {
+  services: { title: string; description: string; icon: string }[];
+  subtitle: string;
+}
+
+const { services, subtitle } = Astro.props;
+---
+
+<section class="bento-section home-section-space" aria-labelledby="campaigns-title">
+  <h2
+    id="campaigns-title"
+    class="bento-title home-section-title text-center font-sans font-bold tracking-[-0.035em] text-[#111827]"
+  >
+    <slot name="title" />
+  </h2>
+  <p class="mt-4 text-center text-[#111827]">{subtitle}</p>
+
+  <div class={`bento-grid bento-grid--${services.length}`} data-bento-grid>
+    {services.map((service, index) => (
+      <article class={`bento-card bento-card--${index + 1}`} data-bento-card data-index={index} tabindex="0">
+        <div class="bento-card__inner">
+          <img class="bento-card__icon" src={service.icon} alt="" width="251" height="251" loading="lazy" decoding="async" />
+          <h3>{service.title}</h3>
+          <div class="bento-card__info">
+            <p class="bento-card__info-title" aria-hidden="true">{service.title}</p>
+            <p class="bento-card__text">{service.description}</p>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <div class="bento-dots" data-bento-dots aria-hidden="true">
+    {services.map(() => <span />)}
+  </div>
+</section>
+
+<script>
+  const MAX_TILT = 15; // grados
+  const canTilt = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+
+  // Móvil: slider infinito. El carril lleva una copia de las cards a cada lado y, al parar
+  // sobre una copia, salta a la original equivalente sin que se note.
+  const AUTOPLAY = 4000;
+  const mobile = window.matchMedia("(max-width: 767px)");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const initializeSlider = (track: HTMLElement) => {
+    if (track.dataset.sliderReady === "true") return;
+    track.dataset.sliderReady = "true";
+    const originals = Array.from(track.querySelectorAll<HTMLElement>("[data-bento-card]"));
+    const dots = Array.from(track.parentElement?.querySelectorAll<HTMLElement>("[data-bento-dots] > span") ?? []);
+    const count = originals.length;
+    let slides: HTMLElement[] = [];
+    let settleTimer: number | undefined;
+    let autoplayTimer: number | undefined;
+    let visible = false;
+    let touched = false;
+
+    const createClones = () => {
+      const clone = (card: HTMLElement) => {
+        const copy = card.cloneNode(true) as HTMLElement;
+        copy.classList.add("bento-card--clone");
+        copy.removeAttribute("data-bento-card");
+        copy.setAttribute("aria-hidden", "true");
+        copy.inert = true;
+        return copy;
+      };
+      const before = originals.map(clone);
+      const after = originals.map(clone);
+      track.prepend(...before);
+      track.append(...after);
+      slides = [...before, ...originals, ...after];
+    };
+
+    const offsetOf = (slide: HTMLElement) => slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2;
+    const nearest = () => {
+      const position = track.scrollLeft;
+      return slides.reduce((best, slide, index) =>
+        Math.abs(offsetOf(slide) - position) < Math.abs(offsetOf(slides[best]) - position) ? index : best, 0);
+    };
+    const markActive = () => {
+      const active = nearest() % count;
+      // También se marcan las copias: así el salto no cambia nada a la vista.
+      slides.forEach((slide, index) => slide.classList.toggle("is-active", index % count === active));
+      dots.forEach((dot, index) => dot.classList.toggle("is-active", index === active));
+    };
+    const recenter = () => {
+      const index = nearest();
+      const target = count + (index % count);
+      if (index !== target) track.scrollLeft += offsetOf(slides[target]) - offsetOf(slides[index]);
+      markActive();
+    };
+    const stopAutoplay = () => window.clearInterval(autoplayTimer);
+    const startAutoplay = () => {
+      stopAutoplay();
+      if (!mobile.matches || !visible || touched || reduceMotion.matches) return;
+      autoplayTimer = window.setInterval(() => {
+        const next = slides[nearest() + 1];
+        if (next && !document.hidden) track.scrollTo({ left: offsetOf(next), behavior: "smooth" });
+      }, AUTOPLAY);
+    };
+
+    const sync = () => {
+      if (mobile.matches) {
+        if (!slides.length) createClones();
+        track.scrollLeft = offsetOf(slides[count]);
+        markActive();
+      } else {
+        slides.forEach((slide) => slide.classList.remove("is-active"));
+      }
+      startAutoplay();
+    };
+
+    track.addEventListener("scroll", () => {
+      if (!mobile.matches || !slides.length) return;
+      markActive();
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(recenter, 140);
+    }, { passive: true });
+    // En cuanto la persona lo toca, deja de avanzar solo.
+    track.addEventListener("pointerdown", () => { touched = true; stopAutoplay(); }, { passive: true });
+    mobile.addEventListener("change", sync);
+    let width = track.clientWidth;
+    new ResizeObserver(() => {
+      if (!mobile.matches || !slides.length || track.clientWidth === width) return;
+      width = track.clientWidth;
+      const active = nearest() % count;
+      track.scrollLeft = offsetOf(slides[count + active]);
+    }).observe(track);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      startAutoplay();
+    }, { threshold: 0.4 }).observe(track);
+    sync();
+  };
+
+  const initializeBento = () => {
+    document.querySelectorAll<HTMLElement>("[data-bento-grid]").forEach(initializeSlider);
+    document.querySelectorAll<HTMLElement>("[data-bento-card]").forEach((card) => {
+      if (card.dataset.tiltReady === "true") return;
+      card.dataset.tiltReady = "true";
+
+      // Gira el interior: la card exterior no se mueve, así que la zona de hover es estable.
+      card.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch" || !canTilt.matches) return;
+        const bounds = card.getBoundingClientRect();
+        const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
+        const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
+        card.classList.add("is-tilting");
+        card.style.setProperty("--rx", `${((0.5 - y) * 2 * MAX_TILT).toFixed(2)}deg`);
+        card.style.setProperty("--ry", `${((x - 0.5) * 2 * MAX_TILT).toFixed(2)}deg`);
+        card.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+        card.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+      });
+      card.addEventListener("pointerleave", () => {
+        card.classList.remove("is-tilting");
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+      });
+    });
+  };
+
+  initializeBento();
+  document.addEventListener("astro:page-load", initializeBento);
+</script>
+
+<style>
+  .bento-section { position: relative; overflow: hidden; background: #fff; }
+
+  .bento-section { padding-top: clamp(5.5rem, 10vw, 8rem); }
+  .bento-title { font-size: clamp(2.2rem, 5vw, 3.7rem); line-height: 1.15; text-wrap: balance; }
+
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+    max-width: 1280px;
+    margin: 1.75rem auto 0;
+  }
+
+  .bento-card { --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%; --surface: #f1edfb; position: relative; border-radius: 24px; outline: none; }
+  .bento-card--2, .bento-card--6 { --surface: #fdf1d8; }
+  .bento-card--3, .bento-card--5 { --surface: #f3f3f5; }
+  .bento-card--clone, .bento-dots { display: none; }
+
+  .bento-card__inner {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 20px;
+    border-radius: inherit;
+    background: var(--surface);
+    color: #191236;
+    transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+    transform-style: preserve-3d;
+    transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1), color 300ms ease, box-shadow 400ms ease;
+  }
+
+  /* Modo oscuro: una capa que aparece encima del color claro, con un brillo que sigue al cursor. */
+  .bento-card__inner::before {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(420px circle at var(--mx) var(--my), rgb(145 107 227 / 42%), transparent 70%), #140d2b;
+    content: "";
+    opacity: 0;
+    transition: opacity 350ms ease;
+  }
+
+  /* El icono vive en la esquina derecha para dejar todo el alto al texto. */
+  .bento-card__icon {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    transform-origin: right top;
+    transition: scale 450ms cubic-bezier(0.22, 1, 0.36, 1), transform 450ms ease;
+  }
+
+  .bento-card h3 { position: relative; max-width: min(20ch, 100% - 48px); margin: 0; font-size: clamp(1.15rem, 1.5vw, 1.4rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.035em; text-wrap: balance; transition: opacity 200ms ease; }
+
+  /* Información centrada: sustituye al título de la esquina con un fundido. */
+  .bento-card__info {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: clamp(20px, 3.6svh, 36px) clamp(28px, 2.6vw, 40px);
+    opacity: 0;
+    text-align: center;
+    transform: translateY(14px);
+    transition: opacity 300ms ease, transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bento-card__info p { margin: 0; }
+  .bento-card__info-title { font-size: clamp(1.05rem, 1.35vw, 1.3rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.035em; text-wrap: balance; }
+  .bento-card__text { max-width: 56ch; color: #d9d2ec; font-family: var(--font-display); font-size: 0.82rem; line-height: 1.45; text-wrap: pretty; }
+
+  .bento-card--1 .bento-card__icon { width: 150px; height: 150px; }
+  .bento-card--1 h3 { font-size: clamp(1.5rem, 2.1vw, 1.95rem); }
+  .bento-card--1 .bento-card__info-title { font-size: clamp(1.3rem, 1.8vw, 1.7rem); }
+
+  .bento-card:is(:hover, :focus-visible, .is-active) { z-index: 2; }
+  .bento-card:is(:hover, :focus-visible, .is-active) .bento-card__inner { box-shadow: 0 24px 50px rgb(20 13 43 / 32%); color: #fff; }
+  .bento-card:is(:hover, :focus-visible, .is-active) .bento-card__inner::before { opacity: 1; }
+  .bento-card:focus-visible .bento-card__inner { outline: 3px solid #f5b93f; outline-offset: 3px; }
+  /* Mientras se mueve el cursor responde rápido; al salir vuelve con la transición larga. */
+  .bento-card.is-tilting .bento-card__inner { transition-duration: 140ms, 300ms, 400ms; }
+
+  @media (min-width: 768px) {
+    .bento-card:is(:hover, :focus-visible) .bento-card__icon { scale: 0.4; transform: translateZ(50px); }
+    .bento-card:is(:hover, :focus-visible) h3 { opacity: 0; }
+    .bento-card:is(:hover, :focus-visible) .bento-card__info { opacity: 1; transform: translateZ(25px); }
+  }
+
+  /* Escritorio: siempre dos filas. --extra compensa el título grande y su aire superior para que las cards no encojan. */
+  @media (min-width: 1200px) {
+    .bento-section { display: flex; --extra: 5.5rem; height: calc(100svh + var(--extra)); min-height: calc(600px + var(--extra)); max-height: calc(860px + var(--extra)); flex-direction: column; padding-block: clamp(5.5rem, 13svh, 7.5rem) clamp(1.75rem, 5svh, 3.25rem); }
+    .bento-title { font-size: clamp(2.4rem, min(3.8vw, 7svh), 3.7rem); }
+    .bento-grid { min-height: 0; flex: 1; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .bento-card--1 { grid-row: span 2; }
+    .bento-card--1 .bento-card__text { font-size: 0.92rem; line-height: 1.55; }
+
+    .bento-grid--3 .bento-card { grid-column: span 7; }
+    .bento-grid--3 .bento-card--1 { grid-column: span 5; }
+
+    .bento-grid--4 .bento-card { grid-column: span 4; }
+    .bento-grid--4 .bento-card--2 { grid-column: span 8; }
+
+    .bento-grid--6 .bento-card { grid-column: span 3; }
+    .bento-grid--6 .bento-card--2 { grid-column: span 5; }
+    .bento-grid--6 .bento-card--3 { grid-column: span 4; }
+  }
+
+  @media (min-width: 1200px) and (max-height: 720px) {
+    .bento-card:not(.bento-card--1) .bento-card__info { gap: 6px; }
+    .bento-card:not(.bento-card--1) .bento-card__text { font-size: 0.78rem; line-height: 1.4; }
+  }
+
+  /* Tablet: parejas de anchos alternos. */
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .bento-grid { grid-auto-rows: 290px; }
+    .bento-card { grid-column: span 5; }
+    .bento-card:is(.bento-card--1, .bento-card--4, .bento-card--5) { grid-column: span 7; }
+    .bento-grid--3 .bento-card { grid-column: span 6; }
+    .bento-grid--3 .bento-card--1 { grid-column: 1 / -1; }
+  }
+
+  /* Tablet táctil: sin hover, la información se ve siempre. */
+  @media (min-width: 768px) and (hover: none) {
+    .bento-card__icon { scale: 0.4; }
+    .bento-card h3 { opacity: 0; }
+    .bento-card__info { opacity: 1; transform: none; }
+    .bento-card:not(:hover, :focus-visible) .bento-card__text { color: #4b4560; }
+  }
+
+  /* Móvil: slider infinito; la card centrada va en modo oscuro. */
+  @media (max-width: 767px) {
+    .bento-section { padding-inline: 0; }
+    .bento-section > :is(h2, p) { padding-inline: 1.25rem; }
+    .bento-section > .bento-title { padding-inline: 0.6rem; letter-spacing: -0.05em; }
+    .bento-grid { position: relative; display: flex; gap: 14px; padding: 6px 0 44px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .bento-grid::-webkit-scrollbar { display: none; }
+    .bento-card { width: 80%; flex: none; scroll-snap-align: center; scroll-snap-stop: always; }
+    .bento-card--clone { display: block; }
+    .bento-card__inner { align-items: center; justify-content: center; padding: 30px 26px; }
+    .bento-card .bento-card__icon { position: relative; top: auto; right: auto; width: 88px; height: 88px; margin: 0 0 14px; }
+    .bento-card h3 { max-width: 100%; margin-bottom: 10px; font-size: 1.35rem; text-align: center; }
+    .bento-card__info { position: relative; inset: auto; padding: 0; opacity: 1; transform: none; }
+    .bento-card__info-title { display: none; }
+    .bento-card__text { font-size: 0.9rem; line-height: 1.55; transition: color 300ms ease; }
+    .bento-card:not(.is-active, :hover) .bento-card__text { color: #4b4560; }
+
+    .bento-dots { display: flex; justify-content: center; gap: 7px; }
+    .bento-dots span { width: 8px; height: 8px; border-radius: 4px; background: #d5cdea; transition: width 300ms ease, background-color 300ms ease; }
+    .bento-dots span.is-active { width: 24px; background: #402776; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bento-card__inner, .bento-card__inner::before, .bento-card__icon, .bento-card h3, .bento-card__info { transition: none; }
+  }
+</style>

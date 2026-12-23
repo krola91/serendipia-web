@@ -1,0 +1,103 @@
+---
+// Cada cinta es un SVG de un periodo de onda, ya desenfocado, que se repite en horizontal sin costuras.
+// Así la animación solo mueve capas (transform) y el navegador no recalcula el desenfoque en cada fotograma.
+const ribbon = (from: string, to: string) => {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 500' preserveAspectRatio='none'>
+    <linearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' x2='1200' y1='0' y2='0' spreadMethod='repeat'>
+      <stop stop-color='${from}'/><stop offset='.5' stop-color='${to}'/><stop offset='1' stop-color='${from}'/>
+    </linearGradient>
+    <filter id='b' filterUnits='userSpaceOnUse' x='-300' y='-100' width='1800' height='700'><feGaussianBlur stdDeviation='30'/></filter>
+    <path filter='url(#b)' fill='url(#g)' d='M-1200 200c200-90 400-90 600 0s400 90 600 0 400-90 600 0 400 90 600 0 400-90 600 0 400 90 600 0V290c-200 150-400 150-600 0s-400-150-600 0-400 150-600 0-400-150-600 0-400 150-600 0-400-150-600 0Z'/>
+  </svg>`;
+  return `--ribbon: url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, "%27")}")`;
+};
+
+const ribbons = [
+  { name: "violet", style: ribbon("#a78bfa", "#7c3aed") },
+  { name: "blue", style: ribbon("#3b82f6", "#6366f1") },
+  { name: "mix", style: ribbon("#60a5fa", "#8b5cf6") },
+];
+---
+
+<div class="hero-aurora" aria-hidden="true">
+  {ribbons.map(({ name, style }) => <span class:list={["hero-aurora__ribbon", `hero-aurora__ribbon--${name}`]} style={style} />)}
+</div>
+
+<style>
+  /* Va detrás del contenido: el hero que lo use necesita position: relative e isolation: isolate. */
+  .hero-aurora {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    place-self: stretch;
+    overflow: hidden;
+    container-type: size;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+    mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  }
+
+  /*
+    --wave es el ancho de una onda. La cinta mide tres y avanza exactamente una por ciclo,
+    así el bucle no salta y los extremos nunca entran en pantalla.
+  */
+  .hero-aurora__ribbon {
+    --wave: max(100cqw, 56rem);
+    --tilt: -5deg;
+    position: absolute;
+    top: var(--top);
+    left: calc(var(--wave) * -0.5);
+    width: calc(var(--wave) * 3);
+    height: clamp(20rem, 58cqh, 32rem);
+    background: var(--ribbon) 0 0 / var(--wave) 100% repeat-x;
+    opacity: var(--alpha);
+    transform: rotate(var(--tilt));
+    animation:
+      hero-aurora-drift var(--drift) linear infinite,
+      hero-aurora-sway var(--sway) ease-in-out infinite alternate;
+    will-change: translate, transform;
+  }
+
+  .hero-aurora__ribbon--violet {
+    --top: -8%;
+    --alpha: 0.42;
+    --drift: 17s;
+    --sway: 6s;
+  }
+
+  .hero-aurora__ribbon--blue {
+    --top: 14%;
+    --tilt: 4deg;
+    --alpha: 0.36;
+    --drift: 22s;
+    --sway: 7.5s;
+    background-position-x: calc(var(--wave) * 0.4);
+    animation-direction: reverse, alternate;
+  }
+
+  .hero-aurora__ribbon--mix {
+    --top: 36%;
+    --tilt: -3deg;
+    --alpha: 0.32;
+    --drift: 28s;
+    --sway: 9s;
+    background-position-x: calc(var(--wave) * 0.7);
+  }
+
+  @keyframes hero-aurora-drift {
+    to { translate: calc(var(--wave) * -1) 0; }
+  }
+
+  @keyframes hero-aurora-sway {
+    from { transform: rotate(var(--tilt)) translateY(-7%) scaleY(0.75); }
+    to { transform: rotate(calc(var(--tilt) * -0.7)) translateY(9%) scaleY(1.3); }
+  }
+
+  /* Sin movimiento: la aurora queda como un fondo fijo. */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-aurora__ribbon { animation: none; will-change: auto; }
+  }
+</style>

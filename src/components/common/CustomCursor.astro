@@ -1,0 +1,132 @@
+<!-- popover: vive en la capa superior del navegador, para verse también sobre el popup modal. -->
+<div class="custom-cursor" popover="manual" aria-hidden="true" data-custom-cursor>
+  <span class="custom-cursor__ring" data-cursor-ring></span>
+  <span class="custom-cursor__dot" data-cursor-dot></span>
+</div>
+
+<script>
+  import { gsap } from "gsap";
+
+  const CLICKABLE = "a, button, summary, select, label, [role='button'], [tabindex='0'], input:is([type='checkbox'], [type='radio'], [type='submit'])";
+  const TEXT_FIELD = "textarea, input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='range'])";
+  // Segundos que tarda el círculo en alcanzar al punto.
+  const RING_DELAY = 0.55;
+
+  const initializeCursor = () => {
+    const cursor = document.querySelector<HTMLElement>("[data-custom-cursor]");
+    const dot = cursor?.querySelector<HTMLElement>("[data-cursor-dot]");
+    const ring = cursor?.querySelector<HTMLElement>("[data-cursor-ring]");
+    if (!cursor || !dot || !ring || cursor.dataset.ready === "true") return;
+    cursor.dataset.ready = "true";
+
+    const root = document.documentElement;
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const follow = { duration: RING_DELAY, ease: "power3.out" };
+    const ringX = gsap.quickTo(ring, "x", follow);
+    const ringY = gsap.quickTo(ring, "y", follow);
+    let visible = false;
+
+    // Lo último que entra en la capa superior queda encima.
+    const bringToFront = () => {
+      if (!cursor.showPopover) return;
+      if (cursor.matches(":popover-open")) cursor.hidePopover();
+      cursor.showPopover();
+    };
+
+    const hide = () => {
+      visible = false;
+      cursor.classList.remove("is-visible", "is-pressed");
+      root.classList.remove("has-custom-cursor");
+    };
+
+    document.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse" || !finePointer.matches) {
+        if (visible) hide();
+        return;
+      }
+      const { clientX: x, clientY: y } = event;
+      dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      if (!visible || reduceMotion.matches) {
+        // Al aparecer, el círculo nace sobre el punto en vez de cruzar la pantalla.
+        ringX(x, x);
+        ringY(y, y);
+      } else {
+        ringX(x);
+        ringY(y);
+      }
+      if (!visible) {
+        visible = true;
+        bringToFront();
+        cursor.classList.add("is-visible");
+        root.classList.add("has-custom-cursor");
+      }
+    }, { passive: true });
+
+    document.addEventListener("pointerover", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const isText = Boolean(event.target.closest(TEXT_FIELD));
+      cursor.classList.toggle("is-text", isText);
+      cursor.classList.toggle("is-link", !isText && Boolean(event.target.closest(CLICKABLE)));
+    }, { passive: true });
+
+    document.addEventListener("pointerdown", () => cursor.classList.add("is-pressed"), { passive: true });
+    document.addEventListener("pointerup", () => cursor.classList.remove("is-pressed"), { passive: true });
+    document.addEventListener("pointercancel", () => cursor.classList.remove("is-pressed"), { passive: true });
+    root.addEventListener("pointerleave", hide);
+    window.addEventListener("blur", hide);
+
+    const dialogs = new MutationObserver((changes) => {
+      if (visible && changes.some(({ target }) => (target as HTMLDialogElement).open)) bringToFront();
+    });
+    document.querySelectorAll("dialog").forEach((dialog) => dialogs.observe(dialog, { attributeFilter: ["open"] }));
+  };
+
+  initializeCursor();
+  document.addEventListener("astro:page-load", initializeCursor);
+</script>
+
+<style>
+  .custom-cursor {
+    --cursor-color: #7c3aed;
+    position: fixed;
+    z-index: 2147483647;
+    inset: 0;
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+  }
+  .custom-cursor.is-visible { opacity: 1; }
+  /* En los campos de texto se deja el cursor nativo, que marca dónde se escribe. */
+  .custom-cursor.is-text { opacity: 0; }
+
+  .custom-cursor__dot, .custom-cursor__ring { position: absolute; top: 0; left: 0; width: 0; height: 0; will-change: transform; }
+  .custom-cursor__dot::before, .custom-cursor__ring::before { position: absolute; border-radius: 50%; content: ""; translate: -50% -50%; }
+
+  /* El filo blanco mantiene visible el violeta sobre los fondos morados y oscuros. */
+  .custom-cursor__dot::before { width: 10px; height: 10px; background: var(--cursor-color); box-shadow: 0 0 0 1.5px rgb(255 255 255 / 85%); transition: scale 200ms ease; }
+  .custom-cursor__ring::before {
+    width: 50px;
+    height: 50px;
+    border: 1.5px solid var(--cursor-color);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 45%), inset 0 0 0 1px rgb(255 255 255 / 45%);
+    transition: scale 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
+  }
+
+  .custom-cursor.is-link .custom-cursor__ring::before { background-color: rgb(124 58 237 / 16%); scale: 1.35; }
+  .custom-cursor.is-link .custom-cursor__dot::before { scale: 0.7; }
+  .custom-cursor.is-pressed .custom-cursor__ring::before { scale: 0.8; }
+
+  :global(html.has-custom-cursor), :global(html.has-custom-cursor *) { cursor: none !important; }
+  :global(html.has-custom-cursor :is(textarea, input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="range"]))) { cursor: text !important; }
+</style>

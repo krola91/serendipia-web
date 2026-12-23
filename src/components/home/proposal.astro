@@ -1,9 +1,10 @@
 ---
-const { lightBackground = false } = Astro.props;
+import ArrowButton from "../common/ArrowButton.astro";
+const { lightBackground = false, beforeFaq = false } = Astro.props;
 ---
 
 <section
-  class:list={["home-section-space home-section-space--proposal relative", { "bg-[#f3f3f2]": lightBackground }]}
+  class:list={["home-section-space home-section-space--proposal relative", { "bg-[#f3f3f2]": lightBackground, "home-section-space--before-faq": beforeFaq }]}
   aria-labelledby="proposal-title"
   data-proposal-section
 >
@@ -23,24 +24,7 @@ const { lightBackground = false } = Astro.props;
         es la mejor forma de potenciar tu marca y tus resultados online. ¡Anímate, será interesante!
       </p>
 
-      <a
-        href="#contacto"
-        class="mt-7 inline-flex items-center gap-3 rounded-[8px] bg-[#f5b93f] px-7 py-4 text-sm font-semibold tracking-[0.07em] text-[#111827] shadow-[0_14px_38px_rgba(245,185,63,0.25)] transition-[transform,box-shadow,background-color] duration-300 hover:-translate-y-0.5 hover:bg-[#ffc958] hover:shadow-[0_18px_44px_rgba(245,185,63,0.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:translate-y-0"
-      >
-        DÉJANOS TUS DATOS
-        <svg
-          class="size-4"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M5 12h14M13 6l6 6-6 6"></path>
-        </svg>
-      </a>
+      <ArrowButton href="#contacto" class="mt-7">DÉJANOS TUS DATOS</ArrowButton>
     </div>
 
     <img

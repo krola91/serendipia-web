@@ -1,3 +1,7 @@
+---
+import ArrowButton from "./ArrowButton.astro";
+---
+
 <dialog class="lead-popup" aria-labelledby="lead-popup-title" aria-describedby="lead-popup-description" data-lead-popup>
   <div class="lead-popup__stage" data-lead-stage>
   <div class="lead-popup__close-bar">
@@ -27,10 +31,7 @@
         </li>
       </ul>
 
-      <a class="lead-popup__cta" href="/publicidad-digital#planes-publicidad" data-lead-cta>
-        Ver planes y precios
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg>
-      </a>
+      <ArrowButton class="lead-popup__cta" href="/publicidad-digital#planes-publicidad" data-lead-cta>Ver planes y precios</ArrowButton>
     </div>
 
     <div class="lead-popup__visual">
@@ -189,10 +190,8 @@
   .lead-popup__benefits li:not(:last-child)::after { position: absolute; z-index: 0; top: 100%; left: 17px; height: 0.45rem; border-left: 2px dashed rgb(245 185 63 / 60%); content: ""; }
   .lead-popup__icon { position: relative; z-index: 1; display: grid; width: 36px; height: 36px; flex: none; place-items: center; border: 1px solid rgb(255 255 255 / 25%); border-radius: 11px; background: linear-gradient(135deg, #7343ce, #b455b6); box-shadow: 0 8px 18px rgb(116 58 182 / 27%); color: #fff; }
   .lead-popup__icon svg { width: 19px; height: 19px; }
-  .lead-popup__cta { display: inline-flex; align-items: center; justify-content: center; gap: 13px; margin-top: 1rem; padding: 12px 17px; border-radius: 11px; background: #f5b93f; box-shadow: 0 12px 24px rgb(245 185 63 / 22%); color: #111827; font-size: 0.88rem; font-weight: 700; text-decoration: none; transition: background-color 180ms ease, transform 180ms ease; }
-  .lead-popup__cta:hover { transform: translateY(-2px); background: #ffca5a; }
-  .lead-popup__cta svg { width: 18px; height: 18px; }
-  .lead-popup__close:focus-visible, .lead-popup__cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .lead-popup__cta { margin-top: 1rem; }
+  .lead-popup__close:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   .lead-popup h2:focus { outline: none; }
   .lead-popup__visual { display: flex; min-width: 0; width: 100%; max-width: 340px; flex-direction: column; align-items: center; justify-content: center; justify-self: center; padding-top: 1.5rem; }
   .lead-popup__channels { display: flex; width: 100%; max-width: 245px; justify-content: space-between; gap: 1rem; }
@@ -228,12 +227,11 @@
     .lead-popup__benefits li:not(:last-child)::after { left: 14px; height: 0.35rem; }
     .lead-popup__icon { width: 30px; height: 30px; border-radius: 9px; }
     .lead-popup__icon svg { width: 17px; height: 17px; }
-    .lead-popup__cta { width: 100%; margin-top: 0.8rem; padding: 10px 14px; font-size: 0.8rem; }
+    .lead-popup__cta { width: 100%; margin-top: 0.8rem; }
     .lead-popup__visual { display: block; max-width: none; margin-top: 0.7rem; padding: 0; }
     .lead-popup__channels { display: none; }
     .lead-popup__illustration { position: absolute; top: 52px; right: 0.75rem; width: min(26%, 100px); margin: 0; }
     .lead-dashboard { margin-top: 0; }
     .lead-dashboard__rows li { grid-template-columns: 8px minmax(0, 1fr) 2.7rem 3.8rem; gap: 5px; font-size: 0.61rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .lead-popup__cta { transition: none; } }
 </style>

@@ -5,6 +5,7 @@ import Footer from "../components/common/footer.astro";
 import MobileTabMenu from "../components/common/MobileTabMenu.astro";
 import LeadPopup from "../components/common/LeadPopup.astro";
 import WhatsAppButton from "../components/common/WhatsAppButton.astro";
+import CustomCursor from "../components/common/CustomCursor.astro";
 import { getImage } from "astro:assets";
 import socialFavicon from "../assets/favicon-social.webp";
 import "../styles/style.css";
@@ -80,6 +81,7 @@ const mobileCurrentPage = navigation === "internal"
     <MobileTabMenu currentPage={mobileCurrentPage} />
     <WhatsAppButton />
     <LeadPopup />
+    <CustomCursor />
 
     <script>
       const initializeTitleEntrances = () => {
@@ -93,13 +95,19 @@ const mobileCurrentPage = navigation === "internal"
           });
         }, { threshold: 0.2, rootMargin: "0px 0px -20% 0px" });
 
-        document.querySelectorAll<HTMLElement>("main h1#hero-title, main h1#service-page-title, main h2:not([data-no-title-animation]), footer h2:not([data-no-title-animation])").forEach((heading) => {
-          if (heading.matches("h2") && heading.closest("[data-hero-glass]")) return;
+        document.querySelectorAll<HTMLElement>("h1:not(.page-hero__accessible-title), h2").forEach((heading) => {
           if (heading.dataset.lettersReady === "true") return;
           const label = heading.textContent?.replace(/\s+/g, " ").trim();
           if (!label) return;
           heading.dataset.lettersReady = "true";
           heading.setAttribute("aria-label", label);
+
+          const headingColor = getComputedStyle(heading).color;
+          heading.style.setProperty("--caret-color", headingColor);
+          // Palabras con fondo de color: se miden antes de trocear el texto.
+          const marks = Array.from(heading.querySelectorAll<HTMLElement>("*")).filter((element) =>
+            getComputedStyle(element).backgroundColor !== "rgba(0, 0, 0, 0)");
+          marks.forEach((mark) => mark.style.setProperty("--mark-color", getComputedStyle(mark).backgroundColor));
 
           const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
           const nodes: Text[] = [];
@@ -111,6 +119,7 @@ const mobileCurrentPage = navigation === "internal"
             node.textContent.split(/(\s+)/).forEach((part) => {
               if (!part) return;
               if (/^\s+$/.test(part)) {
+                if (index) index++;
                 fragment.append(document.createTextNode(part));
                 return;
               }
@@ -129,12 +138,136 @@ const mobileCurrentPage = navigation === "internal"
             });
             node.replaceWith(fragment);
           });
+          // Los títulos largos se escriben más rápido para no pasar de unos 2,4 s.
+          heading.style.setProperty("--type-step", `${Math.max(25, Math.min(50, 2400 / index)).toFixed(1)}ms`);
+          const letters = heading.querySelectorAll<HTMLElement>(".site-title-letter");
+          letters[letters.length - 1]?.classList.add("site-title-letter--last");
+          marks.forEach((mark) => {
+            const markLetters = mark.querySelectorAll<HTMLElement>(".site-title-letter");
+            if (!markLetters.length) return;
+            const lines = new Set(Array.from(mark.querySelectorAll<HTMLElement>(".site-title-word"), (word) => word.offsetTop)).size;
+            const first = Number(markLetters[0].style.getPropertyValue("--letter-index"));
+            const last = Number(markLetters[markLetters.length - 1].style.getPropertyValue("--letter-index"));
+            mark.style.setProperty("--mark-index", String(first));
+            mark.style.setProperty("--mark-length", String((last - first + 1) / Math.max(1, lines)));
+            mark.classList.add("site-title-mark");
+          });
           heading.classList.add("site-title-ready");
-          if (!heading.closest("[data-hero-glass]")) observer.observe(heading);
+          // El hero de la portada y el popup arrancan por CSS, al hacerse visibles.
+          if (!heading.closest("[data-hero-glass], dialog")) observer.observe(heading);
         });
       };
       initializeTitleEntrances();
       document.addEventListener("astro:page-load", initializeTitleEntrances);
+    </script>
+
+    <script>
+      import { gsap } from "gsap";
+
+      // Giro 3D de los títulos al pasar el cursor. El h1 de la portada tiene el suyo en Hero.astro.
+      const canTilt = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+      const tweens = { duration: 0.5, ease: "power3.out" };
+      const tilts = new WeakMap<HTMLElement, { x: gsap.QuickToFunc; y: gsap.QuickToFunc }>();
+      let active: { heading: HTMLElement; left: number; top: number; width: number; height: number } | undefined;
+
+      const releaseTitle = () => {
+        if (!active) return;
+        const tilt = tilts.get(active.heading);
+        active.heading.classList.remove("is-tilting");
+        tilt?.x(0);
+        tilt?.y(0);
+        active = undefined;
+      };
+
+      const enterTitle = (heading: HTMLElement) => {
+        if (!tilts.has(heading)) {
+          gsap.set(heading, { transformPerspective: 900 });
+          heading.classList.add("site-title-3d");
+          tilts.set(heading, { x: gsap.quickTo(heading, "rotationX", tweens), y: gsap.quickTo(heading, "rotationY", tweens) });
+        }
+        // Se mide el texto, no el bloque, y en coordenadas de página para que aguante el scroll.
+        const range = document.createRange();
+        range.selectNodeContents(heading);
+        const text = range.getBoundingClientRect();
+        const block = heading.getBoundingClientRect();
+        const center = text.left + text.width / 2 - block.left;
+        gsap.set(heading, { transformOrigin: `${center}px 50%` });
+        heading.classList.add("is-tilting");
+        active = { heading, left: text.left + scrollX, top: text.top + scrollY, width: text.width, height: text.height };
+      };
+
+      document.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch" || !canTilt.matches) return;
+        const position = () => active && {
+          x: (event.pageX - active.left) / active.width - 0.5,
+          y: (event.pageY - active.top) / active.height - 0.5,
+        };
+        let point = position();
+        // Se compara con el hueco en reposo: el propio giro no puede sacar el cursor del título.
+        if (point && (Math.abs(point.x) > 0.5 || Math.abs(point.y) > 0.5)) {
+          releaseTitle();
+          point = undefined;
+        }
+        if (!active) {
+          const heading = event.target instanceof Element ? event.target.closest<HTMLElement>("h1:not(#hero-title), h2") : null;
+          if (!heading) return;
+          enterTitle(heading);
+          point = position();
+          if (!point || Math.abs(point.x) > 0.5 || Math.abs(point.y) > 0.5) {
+            releaseTitle();
+            return;
+          }
+        }
+        if (!active || !point) return;
+        const tilt = tilts.get(active.heading);
+        tilt?.x(-point.y * 24);
+        tilt?.y(point.x * 18);
+      }, { passive: true });
+      document.documentElement.addEventListener("pointerleave", releaseTitle);
+    </script>
+
+    <script>
+      // Giro 3D del cohete de las llamadas a la acción: se inclina hacia el cursor en toda la sección.
+      const canTiltRocket = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+      const clamp = (value: number) => Math.max(-1, Math.min(1, value));
+
+      const initializeRocketTilt = () => {
+        document.querySelectorAll<HTMLElement>("[data-proposal-section]").forEach((section) => {
+          const rocket = section.querySelector<HTMLElement>("[data-proposal-rocket]");
+          if (!rocket || section.dataset.rocketTiltReady === "true") return;
+          section.dataset.rocketTiltReady = "true";
+          let center: { x: number; y: number } | undefined;
+
+          const release = () => {
+            center = undefined;
+            ["--rocket-x", "--rocket-y", "--rocket-scale"].forEach((name) => rocket.style.removeProperty(name));
+          };
+
+          section.addEventListener("pointermove", (event) => {
+            if (event.pointerType === "touch" || !canTiltRocket.matches) return;
+            // Mientras cae, manda la animación de aterrizaje.
+            if (rocket.classList.contains("proposal-rocket-pending")) return;
+            if (rocket.classList.contains("proposal-rocket-landing")) {
+              if (rocket.getAnimations().some((animation) => animation.playState !== "finished")) return;
+              rocket.classList.remove("proposal-rocket-landing");
+            }
+            rocket.classList.add("proposal-rocket-tilt");
+            if (!center) {
+              // En coordenadas de página, para que aguante el scroll.
+              const rect = rocket.getBoundingClientRect();
+              center = { x: rect.left + rect.width / 2 + scrollX, y: rect.top + rect.height / 2 + scrollY };
+            }
+            const x = clamp((event.pageX - center.x) / (rocket.offsetWidth / 2));
+            const y = clamp((event.pageY - center.y) / (rocket.offsetHeight / 2));
+            rocket.style.setProperty("--rocket-x", `${(-y * 14).toFixed(2)}deg`);
+            rocket.style.setProperty("--rocket-y", `${(x * 20).toFixed(2)}deg`);
+            rocket.style.setProperty("--rocket-scale", "1.04");
+          }, { passive: true });
+          section.addEventListener("pointerleave", release);
+        });
+      };
+      initializeRocketTilt();
+      document.addEventListener("astro:page-load", initializeRocketTilt);
     </script>
 
     <script>

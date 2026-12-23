@@ -1,0 +1,89 @@
+---
+interface Props {
+  href?: string;
+  /** "light" para fondos oscuros, "brand" para fondos claros. */
+  tone?: "light" | "brand";
+  size?: "md" | "sm";
+  class?: string;
+  [attribute: string]: unknown;
+}
+
+const { href, tone = "light", size = "md", class: className, ...rest } = Astro.props;
+const Tag = href ? "a" : "button";
+const attributes: Record<string, unknown> = href ? { href } : { type: "button" };
+---
+
+<Tag
+  {...attributes}
+  {...rest}
+  class:list={["arrow-button", { "arrow-button--brand": tone === "brand", "arrow-button--sm": size === "sm" }, className]}
+>
+  <span class="arrow-button__label"><slot /></span>
+  <span class="arrow-button__tile" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg>
+  </span>
+</Tag>
+
+<script>
+  import { gsap } from "gsap";
+
+  // Botón magnético: se acerca al cursor cuando lo tiene cerca y vuelve de golpe al alejarse.
+  const REACH = 70; // distancia (px) desde el borde a la que empieza a atraer
+  const PULL = 14; // desplazamiento máximo (px)
+  const PULL_SMALL = 6;
+
+  const canAttract = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+  const buttons = document.getElementsByClassName("arrow-button") as HTMLCollectionOf<HTMLElement>;
+  const attracted = new Set<HTMLElement>();
+  let pointer: { x: number; y: number } | undefined;
+  let frame = 0;
+
+  const release = (button: HTMLElement) => {
+    if (!attracted.delete(button)) return;
+    gsap.to(button, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.4)", overwrite: true, clearProps: "transform" });
+  };
+
+  const update = () => {
+    frame = 0;
+    if (!pointer || !canAttract.matches) {
+      attracted.forEach(release);
+      return;
+    }
+    const { x, y } = pointer;
+    const modal = document.querySelector("dialog[open]");
+
+    for (const button of buttons) {
+      const rect = button.getBoundingClientRect();
+      if (!rect.width || (modal && !modal.contains(button))) {
+        release(button);
+        continue;
+      }
+      // Se mide desde la posición de reposo, sin contar lo ya desplazado.
+      const dx = x - (rect.left + rect.width / 2 - Number(gsap.getProperty(button, "x")));
+      const dy = y - (rect.top + rect.height / 2 - Number(gsap.getProperty(button, "y")));
+      const gap = Math.hypot(Math.max(0, Math.abs(dx) - rect.width / 2), Math.max(0, Math.abs(dy) - rect.height / 2));
+      if (gap > REACH) {
+        release(button);
+        continue;
+      }
+      const pull = button.classList.contains("arrow-button--sm") ? PULL_SMALL : PULL;
+      attracted.add(button);
+      gsap.to(button, {
+        x: (dx / (rect.width / 2 + REACH)) * pull,
+        y: (dy / (rect.height / 2 + REACH)) * pull,
+        duration: 0.4,
+        ease: "power3.out",
+        overwrite: true,
+      });
+    }
+  };
+  const queue = () => { frame ||= requestAnimationFrame(update); };
+
+  document.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch") return;
+    pointer = { x: event.clientX, y: event.clientY };
+    queue();
+  }, { passive: true, capture: true });
+  document.documentElement.addEventListener("pointerleave", () => { pointer = undefined; queue(); });
+  window.addEventListener("scroll", () => { if (pointer) queue(); }, { passive: true });
+</script>

@@ -1,4 +1,5 @@
 ---
+import ArrowButton from "./ArrowButton.astro";
 interface FaqItem {
   question: string;
   answer: string;
@@ -59,6 +60,7 @@ const chatId = `${titleId}-chat`;
               <p class="faq-chat__question" tabindex="-1" data-faq-question>{cleanQuestion(faq.question)}</p>
               <div class="faq-chat__response">
                 <span class="faq-chat__avatar faq-chat__avatar--small" aria-hidden="true">✦</span>
+                <div class="faq-chat__typing" aria-hidden="true"><span></span><span></span><span></span></div>
                 <div class="faq-chat__answer">
                   <p>{highlightAnswer(faq.answer, faq.highlights).map((part) => part.highlighted ? <strong>{part.text}</strong> : part.text)}</p>
                   {faq.tags.length > 0 && <div class="faq-chat__topics"><span>Basado en</span>{faq.tags.map((tag) => <span class="faq-chat__topic">{tag}</span>)}</div>}
@@ -97,15 +99,14 @@ const chatId = `${titleId}-chat`;
         Analizaremos tu presencia digital actual, resolveremos todas tus dudas y te mostraremos
         la hoja de ruta exacta para escalar tus resultados estratégicamente.
       </p>
-      <a href="#contacto" class="faq-cta__button">
-        Agenda tu cita ahora
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
-      </a>
+      <ArrowButton href="#contacto" class="faq-cta__button">Agenda tu cita ahora</ArrowButton>
     </aside>
   </div>
 </section>
 
 <script>
+  const TYPING_TIME = 1000;
+
   const initializeFaqChats = () => {
     document.querySelectorAll<HTMLElement>("[data-faq-chat]").forEach((chat) => {
       if (chat.dataset.faqReady === "true") return;
@@ -115,11 +116,30 @@ const chatId = `${titleId}-chat`;
       if (!controls || !exchanges.length) return;
 
       chat.dataset.faqReady = "true";
+      let typingTimer: number | undefined;
       buttons.forEach((button, selectedIndex) => {
         button.addEventListener("click", () => {
-          exchanges.forEach((exchange, index) => { exchange.hidden = index !== selectedIndex; });
+          // Si se elige otra pregunta mientras "escribe", se descarta la respuesta anterior.
+          window.clearTimeout(typingTimer);
+          exchanges.forEach((exchange, index) => {
+            exchange.hidden = index !== selectedIndex;
+            exchange.classList.remove("is-typing", "is-answered");
+          });
+          const current = exchanges[selectedIndex];
+          current?.classList.add("is-typing");
+          typingTimer = window.setTimeout(() => {
+            current?.classList.replace("is-typing", "is-answered");
+          }, TYPING_TIME);
           buttons.forEach((suggestion, index) => { suggestion.hidden = index === selectedIndex; });
-          exchanges[selectedIndex]?.querySelector<HTMLElement>("[data-faq-question]")?.focus({ preventScroll: true });
+          const question = current?.querySelector<HTMLElement>("[data-faq-question]");
+          if (!question) return;
+          question.focus({ preventScroll: true });
+          // Solo sube si la pregunta o el globo de "escribiendo" no se ven.
+          const { top, bottom } = question.getBoundingClientRect();
+          if (top < 0 || bottom + 90 > window.innerHeight) {
+            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            question.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "start" });
+          }
         });
       });
       controls.hidden = false;
@@ -156,9 +176,7 @@ const chatId = `${titleId}-chat`;
   .faq-cta h3 { max-width: 14ch; margin: 1.5rem 0 0; font-size: clamp(1.7rem, 2.6vw, 2.5rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1.12; }
   .faq-cta__subtitle { margin: 1rem 0 0; color: #e1aee2; font-size: clamp(1rem, 1.4vw, 1.2rem); font-weight: 600; }
   .faq-cta__description { max-width: 39ch; margin: 1.1rem 0 0; color: #ded6ef; font-size: clamp(0.9rem, 1.05vw, 1rem); line-height: 1.7; }
-  .faq-cta__button { display: inline-flex; align-items: center; justify-content: center; gap: 16px; margin-top: 1.6rem; padding: 14px 20px; border-radius: 12px; background: #f5b93f; box-shadow: 0 12px 22px rgb(245 185 63 / 20%); color: #111827; font-size: 0.95rem; font-weight: 700; text-decoration: none; transition: background-color 180ms ease, transform 180ms ease; }
-  .faq-cta__button:hover { background: #ffca5a; transform: translateY(-2px); }
-  .faq-cta__button svg { width: 20px; height: 20px; }
+  .faq-cta__button { margin-top: 1.6rem; }
 
   .faq-chat { grid-area: chat; overflow: hidden; border: 1px solid rgb(255 255 255 / 90%); border-radius: 30px; background: linear-gradient(140deg, #f7f3fc 0%, #fbf7f8 56%, #fffaf0 100%); box-shadow: 0 24px 55px rgb(56 33 87 / 15%), 0 4px 12px rgb(56 33 87 / 5%); }
   .faq-chat__header { display: flex; align-items: center; gap: 14px; padding: 20px clamp(1.2rem, 2.4vw, 2.2rem); border-bottom: 1px solid #e8e0ed; }
@@ -169,12 +187,27 @@ const chatId = `${titleId}-chat`;
   .faq-chat__badge { margin-left: auto; padding: 7px 14px; border-radius: 999px; background: #e0f4e9; color: #28805b; font-size: 0.8rem; font-weight: 700; }
   .faq-chat__body { padding: clamp(1.2rem, 2.4vw, 2.2rem); }
   .faq-chat__exchange[hidden], .faq-chat__suggestion[hidden], .faq-chat__controls[hidden] { display: none; }
-  .faq-chat__question { max-width: 83%; margin: 0 0 28px auto; padding: 18px 22px; border-radius: 22px 22px 7px 22px; background: #2d1966; box-shadow: 0 12px 22px rgb(44 25 99 / 20%); color: #fff; font-size: clamp(1rem, 1.35vw, 1.2rem); font-weight: 500; line-height: 1.45; }
-  .faq-chat__response { display: flex; align-items: flex-start; gap: 12px; }
+  .faq-chat__question { scroll-margin-top: 28px; max-width: 83%; margin: 0 0 28px auto; padding: 18px 22px; border-radius: 22px 22px 7px 22px; background: #2d1966; box-shadow: 0 12px 22px rgb(44 25 99 / 20%); color: #fff; font-size: clamp(1rem, 1.35vw, 1.2rem); font-weight: 500; line-height: 1.45; }
+  .faq-chat__response { position: relative; display: flex; align-items: flex-start; gap: 12px; }
   .faq-chat__avatar--small { width: 40px; height: 40px; font-size: 1.25rem; }
   .faq-chat__answer { min-width: 0; flex: 1; padding: clamp(1.1rem, 2vw, 1.8rem); border: 1px solid #ebdaef; border-radius: 7px 24px 24px 24px; background: #fff; box-shadow: 0 12px 24px rgb(47 34 73 / 8%); }
   .faq-chat__answer > p { margin: 0; color: #34405e; font-size: clamp(0.95rem, 1.15vw, 1.1rem); line-height: 1.75; white-space: pre-line; }
   .faq-chat__answer strong, .faq-chat__fallback strong { color: #11182b; font-weight: 700; background: linear-gradient(transparent 64%, #f8dfa1 64%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+  /* Indicador "escribiendo" de iOS. La respuesta reserva su espacio para que nada salte al aparecer. */
+  .faq-chat__typing { position: absolute; top: 0; left: 52px; display: none; align-items: center; gap: 5px; height: 40px; padding: 0 15px; border-radius: 20px; background: #e9e9eb; transform-origin: left bottom; animation: faq-bubble-in 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  .faq-chat__typing::before, .faq-chat__typing::after { position: absolute; border-radius: 50%; background: #e9e9eb; content: ""; }
+  .faq-chat__typing::before { bottom: -1px; left: -1px; width: 13px; height: 13px; }
+  .faq-chat__typing::after { bottom: -5px; left: -7px; width: 6px; height: 6px; }
+  .faq-chat__typing span { position: relative; z-index: 1; width: 9px; height: 9px; border-radius: 50%; background: #8e8e93; animation: faq-typing-dot 1.2s ease-in-out infinite; }
+  .faq-chat__typing span:nth-child(2) { animation-delay: 200ms; }
+  .faq-chat__typing span:nth-child(3) { animation-delay: 400ms; }
+  .faq-chat__exchange.is-typing .faq-chat__typing { display: flex; }
+  .faq-chat__exchange.is-typing .faq-chat__answer { visibility: hidden; }
+  .faq-chat__exchange.is-answered .faq-chat__answer { transform-origin: left top; animation: faq-bubble-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes faq-bubble-in { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+  @keyframes faq-typing-dot { 0%, 60%, 100% { opacity: 0.35; transform: scale(0.9); } 30% { opacity: 1; transform: scale(1.1); } }
+
   .faq-chat__topics { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px dashed #ddd3e8; color: #7d87a1; font-size: 0.78rem; }
   .faq-chat__topic { padding: 6px 10px; border-radius: 999px; background: #f0ebf7; color: #503594; font-weight: 600; }
   .faq-chat__controls, .faq-chat__fallback { margin-top: 2rem; }
@@ -187,7 +220,7 @@ const chatId = `${titleId}-chat`;
   .faq-chat__fallback details { margin-top: 10px; padding: 14px; border: 1px solid #ebe4f3; border-radius: 14px; background: #fff; color: #121a2f; }
   .faq-chat__fallback summary { cursor: pointer; font-weight: 600; }
   .faq-chat__fallback details p { margin: 10px 0 0; color: #34405e; line-height: 1.65; white-space: pre-line; }
-  .faq-chat__suggestion:focus-visible, .faq-cta__button:focus-visible, .faq-chat__question:focus-visible { outline: 3px solid #bc80cb; outline-offset: 3px; }
+  .faq-chat__suggestion:focus-visible, .faq-chat__question:focus-visible { outline: 3px solid #bc80cb; outline-offset: 3px; }
 
   @media (max-width: 1023px) {
     .faq-layout { grid-template-areas: "intro" "chat" "cta"; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
@@ -205,10 +238,11 @@ const chatId = `${titleId}-chat`;
     .faq-chat__identity > span { font-size: 0.73rem; }
     .faq-chat__question { max-width: 93%; padding: 15px 17px; }
     .faq-chat__response { gap: 8px; }
+    .faq-chat__typing { left: 42px; height: 34px; }
     .faq-chat__suggestions { grid-template-columns: minmax(0, 1fr); }
     .faq-cta__button { width: 100%; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .faq-chat__suggestion, .faq-cta__button { transition: none; }
+    .faq-chat__suggestion { transition: none; }
   }
 </style>

@@ -1,4 +1,5 @@
 ---
+import ArrowButton from "../common/ArrowButton.astro";
 const featuredPost = {
   title: "SEO en 2026: cómo liderar los resultados de búsqueda",
   category: "POSICIONAMIENTO SEO",
@@ -51,24 +52,7 @@ const rightPosts = [
         Noticias Digitales
       </h2>
 
-      <a
-        href="/blog"
-        class="group inline-flex items-center gap-2 border-b border-[#f5b93f]/50 pb-1 text-sm font-semibold tracking-[0.03em] text-[#f5b93f] transition-colors duration-300 hover:border-[#f5b93f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#402776]"
-      >
-        VISITAR EL BLOG
-        <svg
-          class="size-4 transition-transform duration-300 group-hover:translate-x-1"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M5 12h14M13 6l6 6-6 6"></path>
-        </svg>
-      </a>
+      <ArrowButton href="/blog" tone="brand">VISITAR EL BLOG</ArrowButton>
     </div>
 
     <div

@@ -1,0 +1,46 @@
+---
+// Tilt 3D al hover compartido por todas las secciones de precios.
+---
+
+<script>
+  const canTilt = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+  const MAX_TILT = 10;
+
+  // Gira la superficie: la card exterior no se mueve, así que la zona de hover es estable.
+  const initializePricingTilt = () => {
+    document.querySelectorAll<HTMLElement>(".pricing-card").forEach((card) => {
+      if (card.dataset.tiltReady === "true") return;
+      card.dataset.tiltReady = "true";
+
+      card.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch" || !canTilt.matches) return;
+        const bounds = card.getBoundingClientRect();
+        const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
+        const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
+        card.classList.add("is-tilting");
+        card.style.setProperty("--rx", `${((0.5 - y) * 2 * MAX_TILT).toFixed(2)}deg`);
+        card.style.setProperty("--ry", `${((x - 0.5) * 2 * MAX_TILT).toFixed(2)}deg`);
+      }, { passive: true });
+      card.addEventListener("pointerleave", () => {
+        card.classList.remove("is-tilting");
+        card.style.removeProperty("--rx");
+        card.style.removeProperty("--ry");
+      });
+    });
+  };
+  initializePricingTilt();
+  document.addEventListener("astro:page-load", initializePricingTilt);
+</script>
+
+<style is:global>
+  .pricing-card { --rx: 0deg; --ry: 0deg; position: relative; }
+  .pricing-card:hover { z-index: 2; }
+  .pricing-card__surface { display: flex; min-width: 0; flex: 1; flex-direction: column; border-radius: 28px; background: #fff; box-shadow: 0 16px 32px rgb(17 24 39 / 8%), 0 3px 9px rgb(17 24 39 / 5%); transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 400ms ease; }
+  .pricing-card__top, .pricing-card__header { transform-style: preserve-3d; }
+  .pricing-card__surface :is(h3, .pricing-card__price, .pricing-card__channels, .pricing-card__details) { transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1); }
+  /* Mientras se mueve el cursor responde rápido, y el contenido se despega de la card en capas. */
+  .pricing-card.is-tilting .pricing-card__surface { box-shadow: 0 26px 34px -16px rgb(64 39 118 / 36%), 0 5px 14px rgb(17 24 39 / 8%); transition-duration: 140ms, 400ms; }
+  .pricing-card.is-tilting h3 { transform: translateZ(26px); }
+  .pricing-card.is-tilting .pricing-card__price { transform: translateZ(40px); }
+  .pricing-card.is-tilting :is(.pricing-card__channels, .pricing-card__details) { transform: translateZ(20px); }
+</style>

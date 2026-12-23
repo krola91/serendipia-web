@@ -1,4 +1,9 @@
+---
+import HeroAurora from "../common/HeroAurora.astro";
+---
+
 <section class="service-hero" aria-labelledby="service-page-title">
+  <HeroAurora />
   <div class="service-hero__layout">
     <div class="service-hero__art service-hero__art--mobile" aria-hidden="true">
       <span class="service-hero__spark service-hero__spark--left">✦</span>
@@ -44,11 +49,8 @@
     position: relative;
     overflow: clip;
     padding: clamp(4rem, 7vw, 7rem) clamp(1.25rem, 4vw, 4rem) clamp(6rem, 9vw, 8.5rem);
-    background:
-      radial-gradient(ellipse 35% 30% at 35% 18%, rgba(224, 151, 244, 0.70) 0%, rgba(234, 190, 239, 0.44) 38%, transparent 75%),
-      radial-gradient(ellipse 45% 40% at 68% 55%, rgba(177, 178, 255, 0.52) 0%, rgba(205, 204, 255, 0.28) 45%, transparent 78%),
-      radial-gradient(ellipse 34% 34% at 68% 82%, rgba(81, 68, 242, 0.90) 0%, rgba(105, 91, 247, 0.68) 32%, rgba(151, 143, 250, 0.38) 55%, transparent 78%),
-      #f8f9f7;
+    background: #f8f9f7;
+    isolation: isolate;
     color: #111827;
   }
 

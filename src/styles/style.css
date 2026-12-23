@@ -26,6 +26,15 @@
   padding-inline: 0;
 }
 
+.home-section-space--before-faq {
+  padding-top: clamp(6rem, 10vw, 10rem);
+}
+
+.home-section-space--before-faq .home-section-title {
+  font-size: clamp(2.2rem, 4.2vw, 3.9rem);
+  line-height: 1.15;
+}
+
 .home-section-space--services {
   padding-top: clamp(2rem, 4vw, 3rem);
   padding-bottom: clamp(5rem, 9vw, 9rem);
@@ -83,17 +92,198 @@
     linear-gradient(180deg, rgb(10 10 15 / 30%) 0%, rgb(10 10 15 / 10%) 50%, rgb(10 10 15 / 40%) 100%);
 }
 
+/* Contenido final del hero: el cristal ocupa el 40% y el título cruza su borde. */
+.hero-content {
+  --glass-size: 40%;
+  --hero-gutter: clamp(1.75rem, 3.75vw, 4.5rem);
+  --hero-title-size: min(6.75vw, 14svh);
+  --letter-glass: linear-gradient(165deg, rgb(255 255 255 / 58%) 15%, rgb(255 255 255 / 24%) 55%, rgb(255 255 255 / 40%) 90%);
+  --letter-glass-edge: drop-shadow(0 -1px 0 rgb(255 255 255 / 40%)) drop-shadow(0 3px 3px rgb(5 8 20 / 60%)) drop-shadow(0 6px 12px rgb(5 8 20 / 55%));
+  position: absolute;
+  inset: 20px;
+  z-index: 10;
+  overflow: hidden;
+  border-radius: 20px;
+}
+
 .hero-glass {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--glass-size);
+  overflow: hidden;
   border-right: 1px solid rgb(255 255 255 / 15%);
-  background: rgb(255 255 255 / 5%);
-  box-shadow:
-    8px 0 40px rgb(0 0 0 / 20%),
-    inset -1px 0 0 rgb(255 255 255 / 8%),
-    0 0 80px rgb(0 255 255 / 4%);
+  background: linear-gradient(180deg, rgb(255 255 255 / 9%), rgb(10 10 15 / 22%));
   backdrop-filter: blur(24px) saturate(180%);
-  opacity: 0;
-  transform: translateX(-60px);
-  animation: glass-slide-in 1s cubic-bezier(0.22, 1, 0.36, 1) 300ms forwards;
+}
+
+/* Oscurece solo la zona sin cristal; aparece con el contenido, no durante el video. */
+.hero-shade {
+  position: absolute;
+  inset: 0 0 0 var(--glass-size);
+  background: rgb(8 8 16 / 35%);
+}
+
+.hero-title {
+  position: absolute;
+  /* Baja hasta el 34% salvo en pantallas de poca altura, donde cede sitio al texto. */
+  inset: max(17%, min(34%, 100% - var(--hero-title-size) * 2.1 - 17.5rem)) 0 auto;
+  display: grid;
+  grid-template-columns: var(--glass-size) minmax(0, 1fr);
+  font-size: var(--hero-title-size);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  transform-origin: var(--glass-size) 50%;
+}
+
+.hero-title__half {
+  display: block;
+}
+
+.hero-title__half--first {
+  padding-right: 0.1em;
+  text-align: right;
+}
+
+/* Baja una línea para que «Marketing» y «Digital» se lean seguidos. */
+.hero-title__half--second {
+  padding-top: 1.04em;
+  padding-left: 0.14em;
+}
+
+.hero-copy {
+  position: absolute;
+  bottom: clamp(1.75rem, 6svh, 4rem);
+  left: 0;
+  width: var(--glass-size);
+  padding-inline: var(--hero-gutter) 1.5rem;
+}
+
+.hero-copy__lead {
+  font-size: clamp(1.15rem, 1.65vw, 2rem);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.hero-copy__text {
+  max-width: 27rem;
+  text-wrap: pretty;
+  margin-top: clamp(0.75rem, 2svh, 1.25rem);
+  color: rgb(255 255 255 / 90%);
+  font-family: var(--font-display);
+  font-size: clamp(0.875rem, 1.15vw, 1.1rem);
+  font-weight: 300;
+  line-height: 1.65;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: clamp(1rem, 3.5svh, 2rem);
+  padding: 0.5rem 1rem;
+  border-radius: 1.25rem;
+  background: #fff;
+  color: #111827;
+  font-family: var(--font-display);
+  font-size: clamp(0.625rem, 0.84vw, 0.8rem);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* Letras de cristal: relleno translúcido, canto superior iluminado y sombra suave. */
+.hero-title__half--first {
+  filter: var(--letter-glass-edge);
+}
+
+.hero-title:not(.site-title-ready) .hero-title__half--first {
+  color: rgb(255 255 255 / 70%);
+}
+
+.hero-title__half--first .site-title-letter {
+  margin-bottom: -0.2em;
+  padding-bottom: 0.2em;
+  background: var(--letter-glass);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+@media (max-width: 767px) {
+  /* En móvil el borde es horizontal: el cristal sube desde abajo. */
+  .hero-content {
+    --glass-size: max(44%, 21.5rem);
+    --hero-gutter: 1.25rem;
+    --hero-title-size: min(13.2vw, 4.25rem);
+    inset: 5px;
+  }
+
+  .hero-glass {
+    inset: auto 0 0;
+    width: auto;
+    height: var(--glass-size);
+    border-top: 1px solid rgb(255 255 255 / 15%);
+    border-right: 0;
+  }
+
+  .hero-shade {
+    inset: 0 0 var(--glass-size);
+  }
+
+  .hero-title {
+    inset: auto 0 calc(var(--glass-size) - var(--hero-title-size) * 1.3);
+    display: block;
+    padding-inline: var(--hero-gutter);
+  }
+
+  .hero-title__half {
+    padding: 0;
+    filter: none;
+    text-align: left;
+  }
+
+  .hero-title__half--second {
+    margin-top: 0.3em;
+    filter: var(--letter-glass-edge);
+  }
+
+  .hero-title:not(.site-title-ready) .hero-title__half--first {
+    color: inherit;
+  }
+
+  .hero-title:not(.site-title-ready) .hero-title__half--second {
+    color: rgb(255 255 255 / 70%);
+  }
+
+  .hero-title__half--first .site-title-letter {
+    background: none;
+    color: inherit;
+  }
+
+  .hero-title__half--second .site-title-letter {
+    margin-bottom: -0.2em;
+    padding-bottom: 0.2em;
+    background: var(--letter-glass);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
+  .hero-copy {
+    bottom: calc(100px + env(safe-area-inset-bottom));
+    width: 100%;
+    padding-inline: var(--hero-gutter);
+  }
+
+  .hero-copy__lead {
+    font-size: clamp(0.95rem, 4.7vw, 1.6rem);
+  }
+
+  .hero-badge {
+    padding-inline: 0.75rem;
+    font-size: clamp(0.55rem, 2.6vw, 0.75rem);
+  }
 }
 
 [data-hero-scroll] [data-hero-background] {
@@ -107,22 +297,23 @@
 }
 
 [data-hero-scroll] [data-hero-glass] {
-  animation: none;
-  transform: none;
-  opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: none;
+}
+
+/* La opacidad va en los hijos: en el contenedor anularía el desenfoque del cristal. */
+[data-hero-scroll] [data-hero-glass] > * {
+  opacity: 0;
 }
 
 [data-hero-scroll][data-content-visible="true"] [data-hero-glass] {
-  inset-block: 20px;
-  left: 20px;
-  border-radius: 20px 0 0 20px;
-  opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 800ms ease, visibility 0s;
+}
+
+[data-hero-scroll][data-content-visible="true"] [data-hero-glass] > * {
+  opacity: 1;
+  transition: opacity 800ms ease;
 }
 
 [data-hero-scroll] [data-hero-scroll-hint] {
@@ -143,40 +334,105 @@
   animation: hero-scroll-hint-dot 1.8s ease-in-out infinite;
 }
 
-[data-hero-scroll] [data-hero-glass] .animate-text-reveal,
-[data-hero-scroll] [data-hero-glass] .animate-button-in {
-  animation: none;
-  opacity: 1;
-  transform: none;
-}
-
 .site-title-word {
   display: inline-block;
   white-space: nowrap;
 }
 
 .site-title-letter {
+  position: relative;
   display: inline-block;
 }
 
+/*
+  Máquina de escribir: cada letra aparece de golpe en su turno y muestra el cursor a su derecha.
+  --type-step (ms por letra) y --letter-index los pone el script de Layout.astro.
+*/
 @media (prefers-reduced-motion: no-preference) {
+  .site-title-ready {
+    --type-delay: 200ms;
+  }
+
+  #hero-title,
+  #service-page-title {
+    --type-delay: 500ms;
+  }
+
+  /* Empieza cuando termina de escribirse el h1 de la portada. */
+  .hero-copy__lead {
+    --type-delay: 2500ms;
+  }
+
   .site-title-ready .site-title-letter {
     opacity: 0;
   }
 
-  .site-title-visible .site-title-letter {
-    animation: hero-letter-fall 700ms cubic-bezier(0.42, 0, 0.58, 1) calc(150ms + var(--letter-index) * 50ms) both;
+  .site-title-ready .site-title-mark {
+    background: none;
   }
 
-  [data-hero-scroll][data-content-visible="true"] #hero-title.site-title-ready .site-title-letter,
-  #service-page-title.site-title-visible .site-title-letter {
-    animation: hero-letter-fall 700ms cubic-bezier(0.42, 0, 0.58, 1) calc(500ms + var(--letter-index) * 50ms) both;
+  .site-title-letter::after {
+    position: absolute;
+    top: 0.12em;
+    right: -0.09em;
+    width: 0.06em;
+    min-width: 2px;
+    height: 1em;
+    background: var(--caret-color);
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :is(.site-title-visible, [data-content-visible="true"] .site-title-ready, dialog[open] .site-title-ready) .site-title-letter {
+    --type-start: calc(var(--type-delay) + var(--letter-index) * var(--type-step));
+    animation: title-type 1ms linear var(--type-start) both;
+  }
+
+  :is(.site-title-visible, [data-content-visible="true"] .site-title-ready, dialog[open] .site-title-ready) .site-title-letter::after {
+    animation: title-caret var(--type-step) linear var(--type-start);
+  }
+
+  :is(.site-title-visible, [data-content-visible="true"] .site-title-ready, dialog[open] .site-title-ready) .site-title-letter--last::after {
+    animation: title-caret-blink 700ms steps(1) var(--type-start) 4;
+  }
+
+  /* El fondo de las palabras destacadas crece a la vez que se escriben. */
+  :is(.site-title-visible, [data-content-visible="true"] .site-title-ready, dialog[open] .site-title-ready) .site-title-mark {
+    background: linear-gradient(var(--mark-color), var(--mark-color)) 0 0 / 100% 100% no-repeat;
+    animation: title-mark calc(var(--mark-length) * var(--type-step)) linear calc(var(--type-delay) + var(--mark-index) * var(--type-step)) backwards;
   }
 }
 
-@keyframes hero-letter-fall {
-  from { opacity: 0; transform: translateY(-0.8em); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes title-type {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes title-caret {
+  from, to { opacity: 1; }
+}
+
+@keyframes title-caret-blink {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes title-mark {
+  from { background-size: 0% 100%; }
+}
+
+/* Giro 3D de los títulos: las palabras destacadas sobresalen un poco. */
+.site-title-3d {
+  transform-style: preserve-3d;
+}
+
+.site-title-3d .site-title-mark {
+  transition: translate 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-title-3d.is-tilting .site-title-mark {
+  translate: 0 0 30px;
 }
 
 .animate-text-reveal {
@@ -201,6 +457,97 @@
 
 .hero-button:hover svg {
   transform: translateX(3px);
+}
+
+/* Botón de acción: el recuadro de la flecha se extiende hacia la izquierda al pasar el cursor. */
+.arrow-button {
+  --arrow-button-inset: 4px;
+  --arrow-button-tile: 3.25rem;
+  --arrow-button-pad: 1.5rem;
+  position: relative;
+  display: inline-flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem calc(var(--arrow-button-tile) + var(--arrow-button-inset) + var(--arrow-button-pad) * 0.7) 0.5rem var(--arrow-button-pad);
+  border: 0;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 10px 26px rgb(17 24 39 / 14%);
+  color: #111827;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.arrow-button--brand {
+  background: #402776;
+  color: #fff;
+}
+
+.arrow-button--sm {
+  --arrow-button-tile: 2.15rem;
+  --arrow-button-pad: 0.9rem;
+  min-height: 2.875rem;
+  border-radius: 0.8125rem;
+  font-size: 0.82rem;
+}
+
+.arrow-button__tile {
+  position: absolute;
+  inset: var(--arrow-button-inset) var(--arrow-button-inset) var(--arrow-button-inset) auto;
+  z-index: 1;
+  display: flex;
+  width: var(--arrow-button-tile);
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(1rem - var(--arrow-button-inset));
+  background: #f5b93f;
+  color: #111827;
+  transition: width 500ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.arrow-button--sm .arrow-button__tile {
+  border-radius: calc(0.8125rem - var(--arrow-button-inset));
+}
+
+.arrow-button__tile svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+}
+
+.arrow-button--sm .arrow-button__tile svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+@media (hover: hover) {
+  .arrow-button:not(:disabled):hover .arrow-button__tile {
+    width: calc(100% - var(--arrow-button-inset) * 2);
+  }
+}
+
+@media (max-width: 480px) {
+  .arrow-button:not(.arrow-button--sm) {
+    --arrow-button-tile: 3rem;
+    --arrow-button-pad: 1.15rem;
+    font-size: 0.9375rem;
+  }
+}
+
+.arrow-button:disabled {
+  cursor: not-allowed;
+}
+
+.arrow-button:focus-visible {
+  outline: 3px solid #a481d5;
+  outline-offset: 3px;
 }
 
 .social-button {
@@ -650,13 +997,6 @@ a.service-card__link:focus-visible { outline: 3px solid #503aa8; outline-offset:
   height: 17px;
 }
 
-@keyframes glass-slide-in {
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
 @keyframes text-reveal {
   to {
     opacity: 1;
@@ -883,12 +1223,6 @@ a.service-card__link:focus-visible { outline: 3px solid #503aa8; outline-offset:
 
   [data-hero-scroll][data-content-visible="true"] [data-hero-background] {
     inset: 5px;
-  }
-
-  [data-hero-scroll][data-content-visible="true"] [data-hero-glass] {
-    inset: 5px;
-    width: auto;
-    border-radius: 20px;
   }
 
   .services-deck-viewport {
@@ -1146,6 +1480,12 @@ a.service-card__link:focus-visible { outline: 3px solid #503aa8; outline-offset:
   will-change: transform, opacity;
 }
 
+/* Giro 3D del cohete hacia el cursor; Layout.astro pone la clase cuando ya ha aterrizado. */
+.proposal-rocket-tilt {
+  transform: perspective(900px) rotateX(var(--rocket-x, 0deg)) rotateY(var(--rocket-y, 0deg)) scale(var(--rocket-scale, 1));
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @keyframes proposal-rocket-landing {
   0% {
     opacity: 0;
@@ -1264,7 +1604,6 @@ a.service-card__link:focus-visible { outline: 3px solid #503aa8; outline-offset:
     transition-duration: 0.01ms !important;
   }
 
-  .hero-glass,
   .animate-text-reveal,
   .animate-button-in {
     opacity: 1;

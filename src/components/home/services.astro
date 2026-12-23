@@ -307,7 +307,7 @@ const services = [
               const entranceAnimations = animatedElements.flatMap((element) =>
                 element.getAnimations().filter((animation) =>
                   "animationName" in animation && typeof animation.animationName === "string"
-                    && ["service-card-sky-drop", "mobile-card-bounce-in", "hero-letter-fall"].includes(animation.animationName),
+                    && ["service-card-sky-drop", "mobile-card-bounce-in", "title-type"].includes(animation.animationName),
                 ),
               );
               const images = visibleCards.flatMap((card) =>

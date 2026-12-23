@@ -25,9 +25,11 @@ const { steps, subtitle } = Astro.props;
         <li class="process-step">
           <div class="process-step__marker" aria-hidden="true">{String(index + 1).padStart(2, "0")}</div>
           <article class="process-step__card">
-            <span class="process-step__badge">{step.badge}</span>
-            <div class="process-step__art"><ProcessIllustration type={step.illustration} /></div>
-            <h3>{step.title}</h3>
+            <div class="process-step__surface">
+              <span class="process-step__badge">{step.badge}</span>
+              <div class="process-step__art"><ProcessIllustration type={step.illustration} /></div>
+              <h3>{step.title}</h3>
+            </div>
           </article>
         </li>
       ))}
@@ -72,8 +74,38 @@ const { steps, subtitle } = Astro.props;
     });
   };
 
-  initializeProcessEntrances();
-  document.addEventListener("astro:page-load", initializeProcessEntrances);
+  const canTilt = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+  const MAX_TILT = 11;
+
+  // Gira la superficie: la card exterior no se mueve, así que la zona de hover es estable.
+  const initializeProcessTilt = () => {
+    document.querySelectorAll<HTMLElement>(".process-step__card").forEach((card) => {
+      if (card.dataset.tiltReady === "true") return;
+      card.dataset.tiltReady = "true";
+
+      card.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch" || !canTilt.matches) return;
+        const bounds = card.getBoundingClientRect();
+        const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
+        const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
+        card.classList.add("is-tilting");
+        card.style.setProperty("--rx", `${((0.5 - y) * 2 * MAX_TILT).toFixed(2)}deg`);
+        card.style.setProperty("--ry", `${((x - 0.5) * 2 * MAX_TILT).toFixed(2)}deg`);
+      }, { passive: true });
+      card.addEventListener("pointerleave", () => {
+        card.classList.remove("is-tilting");
+        card.style.removeProperty("--rx");
+        card.style.removeProperty("--ry");
+      });
+    });
+  };
+
+  const initializeProcess = () => {
+    initializeProcessEntrances();
+    initializeProcessTilt();
+  };
+  initializeProcess();
+  document.addEventListener("astro:page-load", initializeProcess);
 </script>
 
 <style>
@@ -82,24 +114,38 @@ const { steps, subtitle } = Astro.props;
   .process-flow h2 { max-width: 1100px; margin: 0 auto; text-align: center; font-size: clamp(2rem, 3.6vw, 3.4rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.04em; }
   .process-flow__subtitle { max-width: 800px; margin: 1.2rem auto 0; color: #69758f; font-size: clamp(1rem, 1.25vw, 1.15rem); line-height: 1.6; text-align: center; }
   .process-flow__steps { --flow-gap: clamp(1rem, 2.3vw, 2.4rem); position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--flow-gap); margin: clamp(3.5rem, 7vw, 6rem) 0 0; padding: 0; list-style: none; }
-  .process-flow__steps::before { position: absolute; top: 34px; right: 12.5%; left: 12.5%; height: 2px; background: linear-gradient(90deg, #e96860 0%, #30a16a 36%, #efa718 67%, #20a6af 100%); content: ""; }
+  .process-flow__steps::before { position: absolute; top: 34px; right: 12.5%; left: 12.5%; height: 2px; background: #cbbcf0; content: ""; }
 
-  .process-step { --accent: #e8645e; --dark: #bd4540; --halo: #fbe4e3; --panel: #fdf0ef; --panel-border: #f7d0cd; position: relative; display: flex; min-width: 0; flex-direction: column; }
-  .process-step:nth-child(2) { --accent: #2da068; --dark: #247e52; --halo: #dff1e7; --panel: #ebf8f0; --panel-border: #c7e9d5; }
-  .process-step:nth-child(3) { --accent: #f0a412; --dark: #966400; --halo: #fff0d4; --panel: #fff7e3; --panel-border: #ffe6ae; }
-  .process-step:nth-child(4) { --accent: #20a7b0; --dark: #11828c; --halo: #dff3f5; --panel: #eaf8f9; --panel-border: #c4e9ec; }
-  .process-step:not(:last-child)::after { position: absolute; z-index: 1; top: 29px; left: calc(100% + var(--flow-gap) / 2 - 5px); width: 10px; height: 10px; transform: rotate(45deg); border-top: 2px solid #77839c; border-right: 2px solid #77839c; content: ""; }
-  .process-step__marker { position: relative; z-index: 1; display: grid; width: 68px; height: 68px; flex: none; place-items: center; margin: 0 auto; border: 2px solid var(--accent); border-radius: 50%; background: #fff; box-shadow: 0 0 0 7px var(--halo), 0 11px 22px var(--halo); color: var(--dark); font-size: 1.35rem; font-weight: 750; line-height: 1; }
+  /* Un solo juego de colores para todos los pasos: los morados de la marca, con el ámbar como acento. */
+  .process-step { --accent: #6d47c6; --dark: #402776; --panel: #f1edfb; --panel-border: #dcd1f5; position: relative; display: flex; min-width: 0; flex-direction: column; }
+  .process-step:not(:last-child)::after { position: absolute; z-index: 1; top: 29px; left: calc(100% + var(--flow-gap) / 2 - 5px); width: 10px; height: 10px; transform: rotate(45deg); border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); content: ""; }
+  .process-step__marker { position: relative; z-index: 1; display: grid; width: 68px; height: 68px; flex: none; place-items: center; margin: 0 auto; border: 2px solid #ffd56b; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #ffe09e 0%, #f5b93f 68%); box-shadow: 0 0 0 7px rgb(245 185 63 / 22%), 0 0 26px 6px rgb(245 185 63 / 55%); color: var(--dark); font-size: 1.35rem; font-weight: 750; line-height: 1; }
+  /* Resplandor que respira: solo se anima la opacidad. */
+  .process-step__marker::before { position: absolute; inset: -2px; border-radius: 50%; box-shadow: 0 0 44px 16px rgb(245 185 63 / 60%); animation: process-marker-glow 2.8s ease-in-out infinite alternate; pointer-events: none; content: ""; }
+  @keyframes process-marker-glow { from { opacity: 0.15; } to { opacity: 1; } }
   .process-step__marker::after { position: absolute; top: calc(100% + 8px); left: calc(50% - 1px); width: 2px; height: 25px; background: var(--accent); content: ""; }
-  .process-step__card { position: relative; display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: clamp(0.9rem, 1.35vw, 1.2rem); margin-top: 33px; padding: clamp(1.1rem, 1.7vw, 1.5rem); border: 1px solid var(--panel-border); border-radius: 23px; background: var(--panel); box-shadow: 0 12px 25px color-mix(in srgb, var(--accent) 11%, transparent); }
+  .process-step__card { --rx: 0deg; --ry: 0deg; position: relative; display: flex; min-width: 0; flex: 1; margin-top: 33px; }
+  .process-step__card:hover { z-index: 2; }
+  .process-step__surface { display: flex; width: 100%; min-width: 0; flex-direction: column; align-items: flex-start; gap: clamp(0.9rem, 1.35vw, 1.2rem); padding: clamp(1.1rem, 1.7vw, 1.5rem); border: 1px solid var(--panel-border); border-radius: 23px; background: var(--panel); box-shadow: 0 12px 25px rgb(64 39 118 / 9%); transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 400ms ease, border-color 300ms ease; }
+  .process-step__surface > * { transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1); }
+  /* Mientras se mueve el cursor responde rápido, y el contenido se despega de la card en capas. */
+  .process-step__card.is-tilting .process-step__surface { border-color: #b9a4ea; box-shadow: 0 28px 50px rgb(64 39 118 / 24%); transition-duration: 140ms, 400ms, 300ms; }
+  .is-tilting .process-step__badge { transform: translateZ(38px); }
+  .is-tilting .process-step__art { transform: translateZ(26px); }
+  .is-tilting h3 { transform: translateZ(32px); }
   .process-card--pending { opacity: 0; }
-  .process-card--enter { animation: process-card-fade-in 650ms ease-out var(--process-fade-delay, 0ms) both; }
+  /* Primero el fade in y, al terminar, el bounce in desde la misma escala para que no haya salto. */
+  .process-card--enter { animation: process-card-fade-in 450ms ease-out var(--process-fade-delay, 0ms) both, process-card-bounce-in 800ms calc(var(--process-fade-delay, 0ms) + 450ms) backwards; }
   @keyframes process-card-fade-in { from { opacity: 0; } to { opacity: 1; } }
-  .process-step__card::before, .process-step__card::after { position: absolute; width: 30px; height: 30px; border-color: var(--accent); border-style: solid; content: ""; pointer-events: none; }
-  .process-step__card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-top-left-radius: 23px; }
-  .process-step__card::after { right: -1px; bottom: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: 23px; }
+  @keyframes process-card-bounce-in {
+    0% { transform: scale(0.85); animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }
+    38% { transform: scale(1.07); animation-timing-function: ease-in-out; }
+    60% { transform: scale(0.96); animation-timing-function: ease-in-out; }
+    80% { transform: scale(1.02); animation-timing-function: ease-in-out; }
+    100% { transform: scale(1); }
+  }
   .process-step__badge { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; max-width: 100%; padding: 5px 11px; border: 1px solid var(--panel-border); border-radius: 999px; background: #fff; color: var(--dark); font-size: clamp(0.72rem, 0.9vw, 0.8rem); font-weight: 650; line-height: 1.2; }
-  .process-step__badge::before { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--halo); content: ""; }
+  .process-step__badge::before { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #f5b93f; box-shadow: 0 0 0 4px #fdf1d8; content: ""; }
   .process-step__art { display: grid; width: 100%; aspect-ratio: 2 / 1; place-items: center; overflow: hidden; border: 1px solid var(--panel-border); border-radius: 14px; background: #fff; color: var(--accent); }
   .process-step__art :global(svg) { display: block; width: 100%; height: 100%; }
   .process-step h3 { margin: 0; color: #111a30; font-size: clamp(1.08rem, 1.5vw, 1.4rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.3; overflow-wrap: anywhere; }
@@ -113,8 +159,7 @@ const { steps, subtitle } = Astro.props;
   @media (max-width: 1023px) {
     .process-flow__steps { max-width: 760px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem var(--flow-gap); margin-inline: auto; }
     .process-flow__steps::before { display: none; }
-    .process-step:nth-child(odd)::before { position: absolute; top: 34px; left: 50%; width: calc(100% + var(--flow-gap)); height: 2px; background: linear-gradient(90deg, var(--accent), #51ac86); content: ""; }
-    .process-step:nth-child(3)::before { background: linear-gradient(90deg, #f0a412, #20a7b0); }
+    .process-step:nth-child(odd)::before { position: absolute; top: 34px; left: 50%; width: calc(100% + var(--flow-gap)); height: 2px; background: #cbbcf0; content: ""; }
     .process-step:nth-child(even)::after { display: none; }
     .process-flow__return { height: auto; margin-top: 2.5rem; }
     .process-flow__return-line { display: none; }
@@ -122,16 +167,19 @@ const { steps, subtitle } = Astro.props;
 
   @media (max-width: 600px) {
     .process-flow__steps { grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 3rem; }
-    .process-flow__steps::before { top: 25px; bottom: 25px; left: 24px; display: block; width: 2px; height: auto; background: linear-gradient(#e8645e, #2da068, #f0a412, #20a7b0); }
+    .process-flow__steps::before { top: 25px; bottom: 25px; left: 24px; display: block; width: 2px; height: auto; background: #cbbcf0; }
     .process-step { display: grid; grid-template-columns: 50px minmax(0, 1fr); align-items: start; gap: 15px; }
     .process-step:nth-child(odd)::before, .process-step:not(:last-child)::after, .process-step__marker::after { display: none; }
-    .process-step__marker { width: 50px; height: 50px; margin: 0; box-shadow: 0 0 0 5px var(--halo); font-size: 1rem; }
-    .process-step__card { margin-top: 0; padding: 1rem; }
+    .process-step__marker { width: 50px; height: 50px; margin: 0; box-shadow: 0 0 0 5px rgb(245 185 63 / 22%), 0 0 18px 4px rgb(245 185 63 / 55%); font-size: 1rem; }
+    .process-step__marker::before { box-shadow: 0 0 26px 9px rgb(245 185 63 / 60%); }
+    .process-step__card { margin-top: 0; }
+    .process-step__surface { padding: 1rem; }
     .process-step h3 { font-size: 1.1rem; }
     .process-flow__return { margin-top: 2rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .process-card--pending, .process-card--enter { opacity: 1; animation: none; }
+    .process-step__marker::before { opacity: 0.6; animation: none; }
   }
 </style>

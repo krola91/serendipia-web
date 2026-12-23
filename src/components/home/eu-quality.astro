@@ -123,6 +123,8 @@ const cards = [
 </section>
 
 <script>
+  import { gsap } from "gsap";
+
   const initializeEuQualityEntrance = () => {
     document.querySelectorAll<HTMLElement>("[data-eu-quality-section]").forEach((section) => {
       if (section.dataset.entranceReady === "true") return;
@@ -140,6 +142,10 @@ const cards = [
         pieces.forEach((piece) => {
           piece.classList.remove("eu-quality-piece-pending");
           piece.classList.add("eu-quality-piece-in");
+          // Al terminar, la entrada suelta el transform para que el 3D pueda usarlo.
+          piece.addEventListener("animationend", (event) => {
+            if (event.target === piece) piece.classList.remove("eu-quality-piece-in");
+          });
         });
         observer.disconnect();
       }, { threshold: 0.18, rootMargin: "0px 0px -8% 0px" });
@@ -147,8 +153,48 @@ const cards = [
     });
   };
 
-  initializeEuQualityEntrance();
-  document.addEventListener("astro:page-load", initializeEuQualityEntrance);
+  const initializeEuQualityTilt = () => {
+    const canTilt = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+
+    document.querySelectorAll<HTMLElement>("[data-eu-quality-piece]").forEach((card) => {
+      if (card.dataset.tiltReady === "true") return;
+      card.dataset.tiltReady = "true";
+      const options = { duration: 0.5, ease: "power3.out" };
+      let bounds: DOMRect | undefined;
+      let tiltX: gsap.QuickToFunc | undefined;
+      let tiltY: gsap.QuickToFunc | undefined;
+
+      card.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch" || !canTilt.matches) return;
+        if (card.matches(".eu-quality-piece-pending, .eu-quality-piece-in")) return;
+        if (!tiltX || !tiltY) {
+          gsap.set(card, { transformPerspective: 900 });
+          tiltX = gsap.quickTo(card, "rotationX", options);
+          tiltY = gsap.quickTo(card, "rotationY", options);
+        }
+        // Se mide al entrar, con la card recta, para que el giro no altere el cálculo.
+        bounds ??= card.getBoundingClientRect();
+        const x = gsap.utils.clamp(-0.5, 0.5, (event.clientX - bounds.left) / bounds.width - 0.5);
+        const y = gsap.utils.clamp(-0.5, 0.5, (event.clientY - bounds.top) / bounds.height - 0.5);
+        card.classList.add("is-tilting");
+        tiltX(-y * 14);
+        tiltY(x * 16);
+      });
+      card.addEventListener("pointerleave", () => {
+        bounds = undefined;
+        card.classList.remove("is-tilting");
+        tiltX?.(0);
+        tiltY?.(0);
+      });
+    });
+  };
+
+  const initializeEuQuality = () => {
+    initializeEuQualityEntrance();
+    initializeEuQualityTilt();
+  };
+  initializeEuQuality();
+  document.addEventListener("astro:page-load", initializeEuQuality);
 </script>
 
 <style>
@@ -182,6 +228,15 @@ const cards = [
     color: #111827;
     box-shadow: 0 12px 28px rgb(17 24 39 / 9%), 0 3px 7px rgb(17 24 39 / 5%);
   }
+  /* 3D al pasar el cursor: el contenido se despega de la card en capas. */
+  .quality-card { transform-style: preserve-3d; transition: box-shadow 400ms ease; }
+  .quality-card > * { transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .quality-card.is-tilting { box-shadow: 0 30px 55px rgb(17 24 39 / 20%), 0 8px 16px rgb(17 24 39 / 8%); }
+  .quality-card.is-tilting > .quality-card__icon { transform: translateZ(48px); }
+  .quality-card.is-tilting > .quality-team__photo { transform: translateZ(24px); }
+  .quality-card.is-tilting > .quality-card__content { transform: translateZ(28px); }
+  .quality-card.is-tilting > .quality-tags { transform: translateZ(40px); }
+
   .quality-card--team { gap: 24px; border-color: rgb(255 255 255 / 70%); background: #101829; color: #fff; }
   .quality-card--blue { background: #c5d9f1; }
   .quality-card--white { background: #fff; }
